@@ -5,7 +5,7 @@ import { SITE } from '../config';
 
 <Base
   title="Privacy"
-  description="What this tool stores, which is almost nothing, and why there is no cookie banner."
+  description="What this tool stores, how cookieless Umami Cloud analytics works, and why there is no cookie banner."
   path="/privacy"
 >
   <div class="mx-auto max-w-3xl px-5 py-12">
@@ -27,7 +27,26 @@ import { SITE } from '../config';
       </p>
 
       <h2>Cookies</h2>
-      <p>None. No analytics script, no tag manager, no third-party pixel, no consent banner.</p>
+      <p>
+        None. This site does not set cookies. There is no tag manager, no advertising pixel and no
+        consent banner.
+      </p>
+
+      <h2>Site analytics</h2>
+      <p>
+        Page views on this site are counted with cookieless, privacy-friendly
+        <a href="https://umami.is">Umami Cloud</a> analytics, EU-hosted. The tracker uses no cookies
+        and stores no personal data. It records the page path, referring host, browser, operating
+        system, device type, screen size, language and approximate country. IP addresses are used
+        only transiently to derive an anonymous session and that approximate location, and they are
+        not stored in the analytics records.
+      </p>
+      <p>
+        Share pages and click dashboards are left out of these counts, because those URLs contain
+        the event details or an unlisted dashboard key. The embeddable widget script that other
+        websites load does not include this tracker, so visitors to those sites are not counted
+        here.
+      </p>
 
       <h2>If you turn on click counting</h2>
       <p>When a tracked link is used, one row is written:</p>
@@ -55,6 +74,7 @@ import { SITE } from '../config';
       <p>
         The site runs on Cloudflare's edge network. Cloudflare processes request metadata to serve
         and protect the site, as any host does. Server access logs are not retained by this project.
+        Page-view analytics are stored by Umami Cloud in the EU data region.
       </p>
 
       <h2>The .ics endpoint</h2>
@@ -67,9 +87,11 @@ import { SITE } from '../config';
 
       <h2>GDPR</h2>
       <p>
-        No personal data is collected, so there is no processing to consent to and no data subject
-        request to fulfil. If you use tracked links with your own audience, you are not adding a
-        processor to your own privacy notice either, though check with whoever owns that document.
+        Generating a link does not collect personal data. Optional click counting stores no
+        personal identifiers. Umami Cloud counts page views on this site without cookies and
+        without storing personal data in the analytics records, so there is no cookie consent to
+        collect. If you use tracked links with your own audience, you are not adding a processor
+        for those clicks, though check with whoever owns that document.
       </p>
 
       <h2>Contact</h2>

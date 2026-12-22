@@ -152,6 +152,8 @@ Three suites: URL and iCalendar output against every provider format, the widget
 
 The core feature sends nothing to the server. With click counting on, one row is written per click: event key, provider, timestamp, two-letter country, referring hostname. No IP addresses, no user agents, no cookies.
 
+Page views on this site are counted with cookieless Umami Cloud analytics in the EU. The tracker uses no cookies and stores no personal data. The embeddable widget script does not include it, so other websites that load the button are not tracked.
+
 ## Contributing
 
 Bug reports and pull requests welcome. If you are fixing a provider URL format, please add a test that pins the exact parameter you changed — those formats drift, and the tests are the only thing that catches it.

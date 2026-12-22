@@ -15,6 +15,12 @@ export interface Props {
    * page skips the extra request.
    */
   displayFont?: boolean;
+  /**
+   * Umami page-view counts. On by default for this site's own pages. Turned
+   * off where the URL itself is sensitive: share pages encode the event in
+   * the path, and dashboard URLs are unlisted keys.
+   */
+  analytics?: boolean;
 }
 
 const {
@@ -24,6 +30,7 @@ const {
   schema = [],
   noindex = false,
   displayFont = false,
+  analytics = true,
 } = Astro.props;
 
 const canonical = new URL(path ?? Astro.url.pathname, SITE.url).href.replace(/(.+)\/$/, '$1');
@@ -86,6 +93,19 @@ const nav = [
 
     <script type="application/ld+json" set:html={JSON.stringify(organization)} />
     {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+    {
+      /* Cookieless Umami Cloud (EU). is:inline keeps the vendor snippet exact.
+         The standalone widget in embed.js does not load this, so third-party
+         pages that embed the button are not counted. */
+      analytics && (
+        <script
+          is:inline
+          defer
+          src="https://cloud.umami.is/script.js"
+          data-website-id="a67d0fbe-9fd5-40ae-bfcc-be0bf45fce8e"
+        />
+      )
+    }
   </head>
 
   <body class="flex min-h-screen flex-col">
