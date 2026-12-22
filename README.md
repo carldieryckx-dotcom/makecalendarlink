@@ -142,7 +142,7 @@ schema.sql             D1 tables for click counting
 ## Tests
 
 ```bash
-npm test          # 59 tests
+npm test
 npm run typecheck
 ```
 

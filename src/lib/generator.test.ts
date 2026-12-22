@@ -44,6 +44,7 @@ describe('generator markup contract', () => {
       'f-end-date',
       'f-end-time',
       'f-timezone',
+      'f-timezone-filter',
       'f-allday',
       'f-location',
       'f-description',
@@ -81,9 +82,43 @@ describe('generator markup contract', () => {
     expect(buttons.size).toBe(4);
   });
 
+  it('starts the generator only after the timezone constants are defined', () => {
+    // A call at the top of the module ran before COMMON_ZONES existed in the
+    // production bundle, which left the timezone list empty and the form inert.
+    const constantsAt = script.indexOf('const COMMON_ZONES');
+    const initAt = script.lastIndexOf('init(root, form)');
+    expect(constantsAt).toBeGreaterThan(-1);
+    expect(initAt).toBeGreaterThan(constantsAt);
+  });
+
+  it('preloads the headline font that is actually shipped', () => {
+    const layout = read('../layouts/Base.astro');
+    expect(layout).toContain('/fonts/literata-italic-700-latin.woff2');
+    expect(layout).not.toContain('fraunces-italic-latin.woff2');
+    expect(read('../styles/global.css')).toContain("--font-display: 'Literata'");
+  });
+
   it('passes the production origin into the markup', () => {
     expect(component).toContain('data-origin={SITE.url}');
     expect(script).toContain('root.dataset.origin');
+  });
+
+  it('keeps Starts and Ends on separate rows so the date fields stay inside the card', () => {
+    expect(component).not.toMatch(/grid gap-4 sm:grid-cols-2[\s\S]{0,400}f-end-date/);
+    expect(component).toContain('id="f-start-date"');
+    expect(component).toContain('id="f-end-date"');
+  });
+
+  it('offers a direct .ics download and a webcal link', () => {
+    expect(markupIds.has('atc-download')).toBe(true);
+    expect(markupIds.has('atc-webcal')).toBe(true);
+    expect(script).toContain('downloadIcs');
+    expect(script).toContain('webcal://');
+  });
+
+  it('pins the result column so the preview stays in view', () => {
+    expect(component).toMatch(/id="atc-output"[^>]*class="[^"]*\blg:sticky\b/);
+    expect(component).toContain('lg:max-h-[calc(100vh-3rem)]');
   });
 
   it('constrains the output column so long snippets cannot widen the page', () => {

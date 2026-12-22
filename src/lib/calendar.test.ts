@@ -4,6 +4,7 @@ import { buildIcs, icsFilename } from './ics';
 import { normalizeEvent, type CalendarEvent } from './event';
 import { decodeEvent, encodeEvent, eventKey } from './encode';
 import {
+  formatWallRange,
   formatWallTime,
   isoOffset,
   parseNaive,
@@ -60,6 +61,20 @@ describe('time', () => {
     expect(formatWallTime('2026-10-15T14:00', { locale: 'en-GB' })).toContain('15 October 2026');
     expect(formatWallTime('2026-01-15T09:05', { locale: 'en-GB' })).toContain('09:05');
     expect(formatWallTime('2026-10-15T23:30', { locale: 'en-GB' })).toContain('23:30');
+  });
+
+  it('prints both the start and the end of a timed event', () => {
+    const label = formatWallRange('2026-10-15T14:00', '2026-10-15T15:30', { locale: 'en-GB' });
+    expect(label).toContain('14:00');
+    expect(label).toContain('15:30');
+    expect(label).toContain('15 October 2026');
+  });
+
+  it('prints both days of an all-day range', () => {
+    const label = formatWallRange('2026-09-10', '2026-09-12', { locale: 'en-GB', allDay: true });
+    expect(label).toContain('10 September 2026');
+    expect(label).toContain('12 September 2026');
+    expect(label).not.toMatch(/\d{2}:\d{2}/);
   });
 
   it('formats an all-day wall time on the right calendar day', () => {
@@ -189,6 +204,29 @@ describe('ics', () => {
   it('keeps local time with a TZID rather than converting to UTC', () => {
     expect(ics).toContain('DTSTART;TZID=Europe/Brussels:20260715T140000');
     expect(ics).toContain('DTEND;TZID=Europe/Brussels:20260715T153000');
+  });
+
+  it('includes a VTIMEZONE block whose summer offset matches Brussels', () => {
+    expect(ics).toContain('BEGIN:VTIMEZONE');
+    expect(ics).toContain('TZID:Europe/Brussels');
+    expect(ics).toContain('TZOFFSETTO:+0200');
+    expect(ics.indexOf('BEGIN:VTIMEZONE')).toBeLessThan(ics.indexOf('BEGIN:VEVENT'));
+  });
+
+  it('records the winter offset for a January event in Brussels', () => {
+    const out = buildIcs(winter, { now: new Date('2026-01-01T00:00:00Z') });
+    expect(out).toContain('BEGIN:VTIMEZONE');
+    expect(out).toContain('TZOFFSETTO:+0100');
+  });
+
+  it('omits VTIMEZONE for an all-day event, which has no clock time', () => {
+    expect(buildIcs(allDay)).not.toContain('BEGIN:VTIMEZONE');
+  });
+
+  it('writes a half-hour offset for Asia/Kolkata', () => {
+    const out = buildIcs({ ...summer, timeZone: 'Asia/Kolkata' });
+    expect(out).toContain('TZID:Asia/Kolkata');
+    expect(out).toContain('TZOFFSETTO:+0530');
   });
 
   it('escapes commas, semicolons and newlines', () => {

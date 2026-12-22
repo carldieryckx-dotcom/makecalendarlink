@@ -152,6 +152,43 @@ export function formatWallTime(
   }
 }
 
+/**
+ * A start and end the visitor typed, printed as those same wall-clock numbers.
+ * Same-day timed events keep the date once and show both hours.
+ */
+export function formatWallRange(
+  start: string | NaiveParts,
+  end: string | NaiveParts,
+  options: { locale?: string; allDay?: boolean } = {},
+): string {
+  const from = typeof start === 'string' ? parseNaive(start) : start;
+  const to = typeof end === 'string' ? parseNaive(end) : end;
+  const allDay = options.allDay ?? (!from.hasTime && !to.hasTime);
+  const startLabel = formatWallTime(from, { locale: options.locale, allDay });
+  const sameDay = from.year === to.year && from.month === to.month && from.day === to.day;
+
+  if (allDay) {
+    if (sameDay) return startLabel;
+    return `${startLabel} – ${formatWallTime(to, { locale: options.locale, allDay: true })}`;
+  }
+
+  if (sameDay) {
+    const endInstant = Date.UTC(to.year, to.month - 1, to.day, to.hour, to.minute, to.second);
+    let endTime: string;
+    try {
+      endTime = new Intl.DateTimeFormat(options.locale, {
+        timeStyle: 'short',
+        timeZone: 'UTC',
+      }).format(new Date(endInstant));
+    } catch {
+      endTime = `${pad(to.hour)}:${pad(to.minute)}`;
+    }
+    return `${startLabel} – ${endTime}`;
+  }
+
+  return `${startLabel} – ${formatWallTime(to, { locale: options.locale, allDay: false })}`;
+}
+
 /** `Europe/Brussels` reads better as `Europe / Brussels` in running text. */
 export function prettyZone(timeZone: string): string {
   return timeZone.replace(/_/g, ' ');

@@ -42,33 +42,51 @@ const hintClass = 'mt-1 text-xs text-ink-400';
         All-day event
       </label>
 
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label class={labelClass} for="f-start-date">Starts <span class="text-brand-600">*</span></label>
-          <div class="flex gap-2">
-            <input id="f-start-date" name="startDate" type="date" class={fieldClass} required />
-            <input id="f-start-time" name="startTime" type="time" class={`${fieldClass} max-w-32`} value="14:00" />
-          </div>
-          <p class="mt-1 hidden text-xs text-red-600" data-error-for="start">Pick a start date.</p>
+      <div>
+        <label class={labelClass} for="f-start-date">Starts <span class="text-brand-600">*</span></label>
+        <div class="flex min-w-0 flex-col gap-2 sm:flex-row">
+          <input id="f-start-date" name="startDate" type="date" class={`${fieldClass} min-w-0`} required />
+          <input
+            id="f-start-time"
+            name="startTime"
+            type="time"
+            class={`${fieldClass} min-w-0 sm:w-36 sm:shrink-0`}
+            value="14:00"
+          />
         </div>
-        <div>
-          <label class={labelClass} for="f-end-date">Ends</label>
-          <div class="flex gap-2">
-            <input id="f-end-date" name="endDate" type="date" class={fieldClass} />
-            <input id="f-end-time" name="endTime" type="time" class={`${fieldClass} max-w-32`} value="15:00" />
-          </div>
-          <p class="mt-1 hidden text-xs text-red-600" data-error-for="end">
-            The end is before the start.
-          </p>
+        <p class="mt-1 hidden text-xs text-red-600" data-error-for="start">Pick a start date.</p>
+      </div>
+      <div>
+        <label class={labelClass} for="f-end-date">Ends</label>
+        <div class="flex min-w-0 flex-col gap-2 sm:flex-row">
+          <input id="f-end-date" name="endDate" type="date" class={`${fieldClass} min-w-0`} />
+          <input
+            id="f-end-time"
+            name="endTime"
+            type="time"
+            class={`${fieldClass} min-w-0 sm:w-36 sm:shrink-0`}
+            value="15:00"
+          />
         </div>
+        <p class="mt-1 hidden text-xs text-red-600" data-error-for="end">
+          The end is before the start.
+        </p>
       </div>
 
       <div>
         <label class={labelClass} for="f-timezone">Timezone</label>
+        <input
+          id="f-timezone-filter"
+          type="search"
+          class={`${fieldClass} mb-2`}
+          placeholder="Search, e.g. Brussels or America/New_York"
+          autocomplete="off"
+          aria-label="Search timezones"
+        />
         <select id="f-timezone" name="timeZone" class={fieldClass}></select>
         <p class={hintClass}>
           The times above are read in this zone. Every calendar then shows the event correctly for
-          its own owner.
+          its own owner. Common zones are listed first.
         </p>
       </div>
 
@@ -128,6 +146,10 @@ const hintClass = 'mt-1 text-xs text-ink-400';
               />
             </div>
           </div>
+          <p id="atc-repeat-note" class={`${hintClass} hidden`} hidden>
+            Google Calendar and the .ics file include the repeat. Outlook.com, Outlook 365 and Yahoo
+            add only the first occurrence.
+          </p>
 
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
@@ -182,7 +204,13 @@ const hintClass = 'mt-1 text-xs text-ink-400';
   </form>
 
   <!-- ---------- output ---------- -->
-  <div id="atc-output" class="min-w-0 lg:sticky lg:top-6 lg:self-start">
+  <!-- Sticky and capped to the viewport so More options can be filled in
+       without scrolling back up. The column scrolls on its own if the
+       snippet is taller than the screen. -->
+  <div
+    id="atc-output"
+    class="min-w-0 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto"
+  >
     <div
       id="atc-empty"
       class="rounded-2xl border border-dashed border-ink-200 bg-ink-50/50 p-10 text-center"
@@ -198,6 +226,25 @@ const hintClass = 'mt-1 text-xs text-ink-400';
         <h2 class="text-lg font-semibold tracking-tight">Preview</h2>
         <p class="mt-1 text-sm text-ink-600">Click a button to test it with your own calendar.</p>
         <div id="atc-preview" class="mt-4 flex flex-wrap gap-2"></div>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button
+            id="atc-download"
+            type="button"
+            class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+            >Download .ics</button
+          >
+          <a
+            id="atc-webcal"
+            class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm font-medium text-ink-800 hover:border-brand-500 hover:text-brand-700"
+            href="#"
+            >Open in calendar app</a
+          >
+        </div>
+        <p class="mt-2 text-xs text-ink-400">
+          The .ics file works in Apple Calendar, Outlook desktop and anything else that reads
+          iCalendar. Open in calendar app hands that same file to the device.
+        </p>
+        <p id="atc-repeat-preview" class="mt-3 hidden text-xs text-ink-600" hidden></p>
         <p id="atc-summary" class="mt-4 border-t border-ink-100 pt-4 text-sm text-ink-600"></p>
       </div>
 
