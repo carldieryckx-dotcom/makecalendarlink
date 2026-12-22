@@ -6,7 +6,7 @@ Free, open source add to calendar links for Google Calendar, Outlook, Office 365
 
 Fill in an event once. Get working links, an email-safe HTML snippet, a shareable event page, and a drop-in JavaScript widget. Timed `.ics` files include a `VTIMEZONE` block so Outlook keeps the hour you typed.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/carldieryckx-dotcom/makecalendarlink)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/carldrx-io/makecalendarlink)
 
 ## Why this exists
 
@@ -44,7 +44,7 @@ Full write-ups: [vs AddEvent](https://makecalendarlink.com/vs-addevent/) and [vs
 ## Quick start
 
 ```bash
-git clone https://github.com/carldieryckx-dotcom/makecalendarlink
+git clone https://github.com/carldrx-io/makecalendarlink
 cd makecalendarlink
 npm install
 npm run dev
@@ -80,7 +80,7 @@ export const SITE = {
   name: 'MakeCalendarLink',
   url: 'https://makecalendarlink.com',
   tagline: '...',
-  repo: 'https://github.com/carldieryckx-dotcom/makecalendarlink',
+  repo: 'https://github.com/carldrx-io/makecalendarlink',
   email: 'hello@makecalendarlink.com',
   fallbackTimeZone: 'Europe/Brussels',
 };

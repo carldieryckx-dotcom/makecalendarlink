@@ -13,7 +13,7 @@ export const SITE = {
   tagline: 'Free add to calendar links for Google, Outlook, Office 365, Yahoo and Apple.',
 
   /** Shown in the footer and in the open source docs. */
-  repo: 'https://github.com/carldieryckx-dotcom/makecalendarlink',
+  repo: 'https://github.com/carldrx-io/makecalendarlink',
 
   /** Contact address on the privacy and about pages. */
   email: 'hello@makecalendarlink.com',
