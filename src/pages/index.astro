@@ -96,7 +96,7 @@ const schema = [
           >Create my links</a
         >
         <a
-          href="/embed"
+          href="/embed/"
           class="rounded-lg border border-ink-200 bg-white px-5 py-3 text-sm font-semibold text-ink-800 hover:bg-ink-50"
           >Get the embed widget</a
         >
@@ -147,7 +147,7 @@ const schema = [
       {
         GUIDES.map((guide) => (
           <a
-            href={`/how-to/${guide.slug}`}
+            href={`/how-to/${guide.slug}/`}
             class="rounded-2xl border border-ink-200 bg-white p-5 transition hover:border-brand-500"
           >
             <h3 class="font-semibold">{guide.h1}</h3>
@@ -170,7 +170,7 @@ const schema = [
         keyless JSON API if you would rather call it over HTTP.
       </p>
       <div class="mt-6 flex flex-wrap justify-center gap-3">
-        <a href="/api" class="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-ink-900"
+        <a href="/api/" class="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-ink-900"
           >Read the API docs</a
         >
         <a

@@ -4,6 +4,7 @@ import { buildIcs } from '../../lib/ics';
 import { decodeEvent, encodeEvent, eventKey } from '../../lib/encode';
 import type { CalendarEvent } from '../../lib/event';
 import { SITE } from '../../config';
+import { NOINDEX_ROBOTS } from '../../lib/seo';
 
 export const prerender = false;
 
@@ -11,6 +12,7 @@ const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET, POST, OPTIONS',
   'access-control-allow-headers': 'content-type',
+  'X-Robots-Tag': NOINDEX_ROBOTS,
 };
 
 const json = (body: unknown, status = 200) =>

@@ -4,6 +4,7 @@ import { PROVIDER_LABELS, type Provider } from '../../lib/event';
 import { readStats, type Stats } from '../../lib/analytics';
 import { getDb } from '../../lib/runtime';
 import { SITE } from '../../config';
+import { NOINDEX_ROBOTS } from '../../lib/seo';
 
 export const prerender = false;
 
@@ -26,6 +27,8 @@ if (!key) {
   }
 }
 
+Astro.response.headers.set('X-Robots-Tag', NOINDEX_ROBOTS);
+
 const peak = stats ? Math.max(1, ...stats.byDay.map((d) => d.clicks)) : 1;
 const share = (n: number) => (stats && stats.total ? Math.round((n / stats.total) * 100) : 0);
 
@@ -37,6 +40,7 @@ const fmtDay = (day: string) =>
   title={stats?.title ? `Clicks for ${stats.title}` : 'Click dashboard'}
   description="See how many people added your event to their calendar, split per calendar provider."
   noindex
+  nofollow
   analytics={false}
 >
   <div class="mx-auto max-w-3xl px-5 py-12">

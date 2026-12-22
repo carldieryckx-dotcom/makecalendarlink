@@ -17,24 +17,34 @@ export interface UseCase {
 
 const NEWSLETTER: UseCase = {
   slug: 'newsletters',
-  title: 'Add to calendar links for newsletters and email campaigns',
+  title: 'Add to Calendar Links for Newsletters',
   h1: 'Add to calendar in a newsletter',
   description:
-    'How to put working add to calendar links in a Mailchimp, Brevo, Klaviyo or HubSpot campaign, and why the JavaScript widgets do not work in email.',
+    'Paste add to calendar links into Substack, Beehiiv, Mailchimp, Kit or HubSpot. Email-safe HTML snippet, no JavaScript widget, with the steps for each platform.',
   blurb: 'What survives email clients, and what gets stripped out.',
   intro:
-    'Email is the highest-value place for an add to calendar link and the most restrictive. Every fancy widget you find is JavaScript, and every email client strips JavaScript. What is left is plain links, which is enough if you build them properly.',
+    'Email is the highest-value place for an add to calendar link and the most restrictive. Every fancy widget you find is JavaScript, and every email client strips JavaScript. What is left is plain links, which is enough if you build them properly. Generate the links once, paste the HTML snippet, and send a test to Gmail and Outlook before the real campaign goes out.',
   sections: [
     {
       h2: 'Use the HTML snippet, not the widget',
-      html: `<p>Gmail, Outlook and Apple Mail all remove <code>&lt;script&gt;</code> tags before rendering. A dropdown widget therefore shows up as nothing at all, or as a bare unstyled div. Use the HTML snippet instead: anchor tags with inline styles, which is the only styling email clients agree on.</p>
+      html: `<p>Gmail, Outlook and Apple Mail all remove <code>&lt;script&gt;</code> tags before rendering. A dropdown widget therefore shows up as nothing at all, or as a bare unstyled div. The <a href="/embed/">embed widget</a> belongs on a website or a Substack <em>web</em> page, not inside the email itself. In the message, use the HTML snippet: anchor tags with inline styles, which is the only styling email clients agree on.</p>
 <p>One line, five links, no dependencies:</p>
 <pre><code>&lt;div style="font-family:Arial,sans-serif;font-size:14px;"&gt;
   &lt;strong&gt;Add to calendar:&lt;/strong&gt;
   &lt;a href="https://calendar.google.com/..."&gt;Google&lt;/a&gt;
   &lt;a href="https://outlook.live.com/..."&gt;Outlook&lt;/a&gt;
   ...
-&lt;/div&gt;</code></pre>`,
+&lt;/div&gt;</code></pre>
+<p>Build that snippet in the <a href="/#generator">generator</a>. It fills in Google, Outlook.com, Outlook 365, Yahoo and a hosted <code>.ics</code> file, already encoded.</p>`,
+    },
+    {
+      h2: 'Four steps from event to inbox',
+      html: `<ol>
+<li><strong>Generate the links.</strong> Enter the title, the wall-clock time and the event timezone in the <a href="/#generator">generator</a>. Copy the HTML snippet, not the JavaScript widget.</li>
+<li><strong>Paste as HTML.</strong> Use a code, HTML or source-mode block in your newsletter tool. A visual text block often rewrites the URLs or strips the inline styles.</li>
+<li><strong>Turn tracking off on these links</strong> if the platform wraps clicks. A rewritten calendar URL is the most common reason a test event opens a blank page.</li>
+<li><strong>Send a seed test</strong> to Gmail, Outlook.com and a Microsoft 365 inbox. Click each calendar option and confirm the hour matches what you typed.</li>
+</ol>`,
     },
     {
       h2: 'Where to put it',
@@ -44,12 +54,16 @@ const NEWSLETTER: UseCase = {
     {
       h2: 'Per-platform notes',
       html: `<ul>
+<li><strong>Substack.</strong> In the post editor, add a Button or a text link for one destination, or paste the HTML snippet through a custom HTML / embed block if your publication has one. Substack's email renderer strips scripts, so do not paste the widget into the email. For a web post, the widget is fine. If you only have room for one URL, use the shareable event page so the reader picks their own calendar.</li>
+<li><strong>Beehiiv.</strong> Use an HTML block. Paste the snippet, then send a test: Beehiiv click tracking can wrap links, and some calendar apps refuse to follow that redirect. Exclude these URLs from tracking when the option is there.</li>
 <li><strong>Mailchimp.</strong> Paste into a Code block, not a Text block. The text editor rewrites inline styles.</li>
+<li><strong>Kit (ConvertKit).</strong> Add an HTML block, or switch a text block to source mode if your template allows it. Check the preview for appended UTM parameters; if Kit rewrites the calendar URL, turn tracking off for those links.</li>
+<li><strong>HubSpot.</strong> Use a Rich text module in source mode.</li>
 <li><strong>Brevo.</strong> Use the HTML widget. Turn off link tracking on these links, or Brevo wraps them in a redirect that some calendar apps refuse to follow.</li>
 <li><strong>Klaviyo.</strong> Works in a Text block, but check the preview: Klaviyo sometimes appends UTM parameters that break the calendar URL. Add the links to the tracking exclusion list.</li>
-<li><strong>HubSpot.</strong> Use a Rich text module in source mode.</li>
 </ul>
-<p>The link-wrapping issue is the one to watch across all of them. If your test event lands in the calendar with a title like "Click here to continue", the platform rewrote the URL.</p>`,
+<p>The link-wrapping issue is the one to watch across all of them. If your test event lands in the calendar with a title like "Click here to continue", the platform rewrote the URL.</p>
+<p>Readers on Microsoft accounts need the right Outlook host. The <a href="/how-to/outlook/">Outlook guide</a> covers Outlook.com versus Outlook 365, and the <a href="/how-to/ics-file/">.ics guide</a> covers the file that desktop Outlook and Apple Calendar open natively.</p>`,
     },
     {
       h2: 'Measuring whether it worked',
@@ -64,11 +78,19 @@ const NEWSLETTER: UseCase = {
     },
     {
       q: 'How many calendar options should I show?',
-      a: 'Three covers almost everyone: Google, Outlook and .ics for the rest. Five is fine in a footer, less so mid-email.',
+      a: 'Three covers almost everyone: Google, Outlook and .ics for the rest. Five is fine in a footer, less so mid-email. For work audiences, put Outlook 365 first and keep a second Outlook.com link.',
     },
     {
       q: 'Do the links work in the plain text version?',
       a: 'Yes, but they are long. Use the short shareable event page URL there instead, so the visitor picks their calendar on a page.',
+    },
+    {
+      q: 'Can I paste the embed widget into Substack or Beehiiv?',
+      a: 'Not into the email. Those clients strip JavaScript. Use the HTML snippet in the message. The widget is for a website, a landing page, or the web version of a post.',
+    },
+    {
+      q: 'Why did my test click open a blank calendar?',
+      a: 'Usually the newsletter platform wrapped the URL for click tracking, or an Outlook.com reader opened an outlook.office.com link. Send an untracked link, and offer both Outlook hosts plus the .ics file.',
     },
   ],
 };
