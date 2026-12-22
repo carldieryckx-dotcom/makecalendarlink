@@ -4,6 +4,7 @@ import { decodeEvent } from '../../lib/encode';
 import { formatWallRange, prettyZone } from '../../lib/time';
 import { buildTrackedLinks } from '../../lib/output';
 import { SITE } from '../../config';
+import { NOINDEX_ROBOTS } from '../../lib/seo';
 import type { CalendarEvent } from '../../lib/event';
 
 export const prerender = false;
@@ -28,6 +29,8 @@ try {
 if (!event) {
   Astro.response.status = 404;
 }
+
+Astro.response.headers.set('X-Robots-Tag', NOINDEX_ROBOTS);
 
 // formatWallTime prints the hour the organiser typed. Converting the wall time
 // through UTC into the event zone would shift it by the offset instead.
@@ -64,6 +67,7 @@ const schema = event
     : 'This calendar link is not valid.'}
   schema={schema}
   noindex
+  nofollow
   analytics={false}
 >
   <div class="mx-auto max-w-2xl px-5 py-16">

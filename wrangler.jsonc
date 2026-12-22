@@ -9,7 +9,15 @@
   //     placeholder id in place makes the deploy fail with error 10021.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "makecalendarlink",
+  // Wrap the Astro handler so HTTP and www redirect before static assets are served.
+  "main": "./src/worker.ts",
   "compatibility_date": "2026-09-01",
+  // Static HTML is otherwise served without invoking the Worker, which would
+  // skip the HTTP → HTTPS redirect.
+  "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
 

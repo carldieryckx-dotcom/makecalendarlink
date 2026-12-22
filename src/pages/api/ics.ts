@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { buildIcs, icsFilename } from '../../lib/ics';
 import { decodeEvent } from '../../lib/encode';
 import { SITE } from '../../config';
+import { NOINDEX_ROBOTS } from '../../lib/seo';
 
 export const prerender = false;
 
@@ -14,7 +15,10 @@ export const prerender = false;
 export const GET: APIRoute = async ({ request }) => {
   const payload = new URL(request.url).searchParams.get('e');
   if (!payload) {
-    return new Response('Missing event payload.', { status: 400 });
+    return new Response('Missing event payload.', {
+      status: 400,
+      headers: { 'X-Robots-Tag': NOINDEX_ROBOTS },
+    });
   }
 
   try {
@@ -26,11 +30,14 @@ export const GET: APIRoute = async ({ request }) => {
         // The payload fully determines the file, so it can cache hard.
         'cache-control': 'public, max-age=31536000, immutable',
         'access-control-allow-origin': '*',
+        // Search Console has already indexed some of these payload URLs.
+        'X-Robots-Tag': NOINDEX_ROBOTS,
       },
     });
   } catch (err) {
     return new Response(err instanceof Error ? err.message : 'Invalid event payload.', {
       status: 400,
+      headers: { 'X-Robots-Tag': NOINDEX_ROBOTS },
     });
   }
 };

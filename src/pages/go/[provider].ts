@@ -6,6 +6,7 @@ import { decodeEvent, eventKey } from '../../lib/encode';
 import { recordClick } from '../../lib/analytics';
 import { getDb, getWaitUntil } from '../../lib/runtime';
 import { SITE } from '../../config';
+import { NOINDEX_ROBOTS } from '../../lib/seo';
 
 export const prerender = false;
 
@@ -19,18 +20,28 @@ export const prerender = false;
 export const GET: APIRoute = async ({ params, request, locals, redirect }) => {
   const provider = params.provider as Provider;
   if (!PROVIDERS.includes(provider)) {
-    return new Response('Unknown calendar provider.', { status: 404 });
+    return new Response('Unknown calendar provider.', {
+      status: 404,
+      headers: { 'X-Robots-Tag': NOINDEX_ROBOTS },
+    });
   }
 
   const url = new URL(request.url);
   const payload = url.searchParams.get('e');
-  if (!payload) return redirect('/', 302);
+  if (!payload) {
+    const missing = redirect('/', 302);
+    missing.headers.set('X-Robots-Tag', NOINDEX_ROBOTS);
+    return missing;
+  }
 
   let event;
   try {
     event = decodeEvent(payload);
   } catch {
-    return new Response('This calendar link is no longer valid.', { status: 400 });
+    return new Response('This calendar link is no longer valid.', {
+      status: 400,
+      headers: { 'X-Robots-Tag': NOINDEX_ROBOTS },
+    });
   }
 
   await recordClick(
@@ -50,6 +61,7 @@ export const GET: APIRoute = async ({ params, request, locals, redirect }) => {
         'content-type': 'text/calendar; charset=utf-8',
         'content-disposition': `attachment; filename="${icsFilename(event.title)}"`,
         'cache-control': 'no-store',
+        'X-Robots-Tag': NOINDEX_ROBOTS,
       },
     });
   }
@@ -61,6 +73,7 @@ export const GET: APIRoute = async ({ params, request, locals, redirect }) => {
       'cache-control': 'no-store',
       // Do not leak the host page URL to Google or Microsoft.
       'referrer-policy': 'no-referrer',
+      'X-Robots-Tag': NOINDEX_ROBOTS,
     },
   });
 };

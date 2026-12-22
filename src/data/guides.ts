@@ -106,14 +106,14 @@ const GOOGLE: Guide = {
 
 const OUTLOOK: Guide = {
   slug: 'outlook',
-  title: 'How to create an "Add to Outlook" calendar link',
+  title: 'Add to Outlook Calendar Link',
   h1: 'Add to Outlook calendar link',
   keyword: 'add to Outlook calendar link',
   description:
-    'The Outlook.com deeplink format for add to calendar links, the difference with Outlook 365 work accounts, and how to handle desktop Outlook.',
+    'Create an Outlook calendar link for Outlook.com, Microsoft 365 and desktop Outlook. Deeplink format, UTC times, and the .ics file with VTIMEZONE for recurrence.',
   blurb: 'Deeplink format for Outlook.com, plus what desktop Outlook actually needs.',
   intro:
-    'Outlook is really three different products wearing the same name, and each one wants something slightly different. Outlook.com for personal accounts, Outlook on the web for work and school accounts, and the desktop app. Here is what works where.',
+    'Outlook is really three different products wearing the same name, and each one wants something slightly different. Outlook.com is the personal calendar on <code>outlook.live.com</code>. Outlook 365, also called Microsoft 365, is the work and school calendar on <code>outlook.office.com</code>. Desktop Outlook is the installed Windows or Mac app, and it does not take a web deeplink at all. The <a href="/#generator">generator</a> emits both web links plus an <code>.ics</code> file so you can offer the right one for each reader.',
   sections: [
     {
       h2: 'Outlook.com, for personal accounts',
@@ -125,17 +125,17 @@ const OUTLOOK: Guide = {
   &amp;enddt=2026-09-10T13:00:00Z
   &amp;body=A+45+minute+session
   &amp;location=https%3A%2F%2Fmeet.example.com%2Fabc</code></pre>
-<p>Note the parameter names: <code>subject</code> rather than title, <code>body</code> rather than description. They come from the mail composer the calendar shares its plumbing with.</p>`,
+<p>Note the parameter names: <code>subject</code> rather than title, <code>body</code> rather than description. They come from the mail composer the calendar shares its plumbing with. This is the link labelled "Outlook.com" in the generator.</p>`,
     },
     {
       h2: 'Outlook 365, for work and school accounts',
       html: `<p>Identical parameters, different host:</p>
 <pre><code>https://outlook.office.com/calendar/0/deeplink/compose?...</code></pre>
-<p>The two are not interchangeable. A personal account clicking an <code>outlook.office.com</code> link gets an error page, and a work account clicking an <code>outlook.live.com</code> link gets asked to create a personal Microsoft account. There is no reliable way to detect which one a visitor has, so offer both. Label them plainly, something like "Outlook.com" and "Outlook (work)".</p>`,
+<p>The two are not interchangeable. A personal account clicking an <code>outlook.office.com</code> link gets an error page, and a work account clicking an <code>outlook.live.com</code> link gets asked to create a personal Microsoft account. There is no reliable way to detect which one a visitor has, so offer both. Label them plainly, something like "Outlook.com" and "Outlook (work)". The generator already does that, and the <a href="/how-to/office-365/">Office 365 guide</a> covers the work-account host in more detail.</p>`,
     },
     {
       h2: 'Which time format to send',
-      html: `<p>Outlook accepts an ISO 8601 timestamp in <code>startdt</code> and <code>enddt</code>. UTC with a trailing <code>Z</code> is the most reliable choice, because Outlook renders the event in the viewer's own timezone and does not need to be told which zone you meant.</p>
+      html: `<p>Outlook accepts an ISO 8601 timestamp in <code>startdt</code> and <code>enddt</code>. UTC with a trailing <code>Z</code> is the most reliable choice, because Outlook renders the event in the viewer's own timezone and does not need to be told which zone you meant. That is what this generator sends: it converts the wall time you typed, in the event timezone, into UTC before it builds the deeplink.</p>
 <p>An explicit offset such as <code>2026-09-10T14:00:00+02:00</code> also works, though it has been flakier across Microsoft's routing changes over the years. If you only support one format, support UTC.</p>
 <p>For an all-day event, send plain dates and add <code>allday=true</code>. The end date is exclusive here too.</p>
 <pre><code>&amp;startdt=2026-09-10&amp;enddt=2026-09-13&amp;allday=true</code></pre>`,
@@ -145,15 +145,25 @@ const OUTLOOK: Guide = {
       html: `<p>There is no URL scheme that reliably prefills the installed Outlook app. What works is an <code>.ics</code> file: Windows associates <code>text/calendar</code> with Outlook by default, so the file opens straight into the event window with everything filled in.</p>
 <p>So for desktop users, the answer is not a deeplink at all. Serve the file with the right headers and let the operating system route it:</p>
 <pre><code>Content-Type: text/calendar; charset=utf-8
-Content-Disposition: attachment; filename="webinar.ics"</code></pre>`,
+Content-Disposition: attachment; filename="webinar.ics"</code></pre>
+<p>The generator's Apple / .ics button downloads that file from <code>/api/ics</code>. Details of the format live in the <a href="/how-to/ics-file/">.ics guide</a>.</p>`,
+    },
+    {
+      h2: 'VTIMEZONE, recurrence and what the .ics file contains',
+      html: `<p>Desktop Outlook is stricter than Google or Apple about timezones. A timed event written as <code>DTSTART;TZID=Europe/Brussels:20260910T140000</code> is only safe if the same file also carries a matching <code>VTIMEZONE</code> block. Without it, Outlook can read 14:00 in the wrong offset and the meeting lands an hour off. This generator writes that <code>VTIMEZONE</code> block, plus <code>X-WR-TIMEZONE</code>, for every timed event.</p>
+<p>The Outlook.com and Outlook 365 deeplinks do not take a recurrence rule. If the event repeats, do not try to squeeze an RRULE into <code>startdt</code>. Generate the event with recurrence turned on and give Outlook users the <code>.ics</code> file: it carries the <code>RRULE</code>, the same UID on every download, and the timezone block desktop Outlook needs. Google can take recurrence on the URL; Outlook cannot, which is why the file is the fallback rather than a third deeplink.</p>`,
     },
     {
       h2: 'Why Microsoft links break more often than the others',
       html: `<p>Microsoft has changed the deeplink route several times: <code>/calendar/action/compose</code>, <code>/calendar/0/deeplink/compose</code>, and <code>/calendar/0/action/compose</code> have all been the recommended form at some point. Sending both <code>path=/calendar/action/compose</code> and <code>rru=addevent</code> alongside the <code>deeplink/compose</code> route covers the widest range, which is what this tool does.</p>
-<p>If you hard-code Outlook links yourself, test them once a quarter. It is the one provider where a format that worked last year may quietly stop working.</p>`,
+<p>If you hard-code Outlook links yourself, test them once a quarter. It is the one provider where a format that worked last year may quietly stop working. Putting the links in a newsletter adds a second failure mode: some platforms wrap URLs for click tracking. The <a href="/for/newsletters/">newsletter guide</a> covers that.</p>`,
     },
   ],
   faq: [
+    {
+      q: 'What is the difference between Outlook.com, Outlook 365 and desktop Outlook?',
+      a: 'Outlook.com is the personal calendar on outlook.live.com. Outlook 365 is the work or school calendar on outlook.office.com. Desktop Outlook is the installed app and needs an .ics file, not a web link. Offer all three if your audience is mixed.',
+    },
     {
       q: 'Why does my Outlook link open a blank calendar?',
       a: 'Usually a mismatch between account type and host, or a stale deeplink route. Try the same parameters against the other host, and make sure <code>rru=addevent</code> is present.',
@@ -164,7 +174,11 @@ Content-Disposition: attachment; filename="webinar.ics"</code></pre>`,
     },
     {
       q: 'Does Outlook support recurring events through a URL?',
-      a: 'Not reliably. Use an .ics file with an RRULE for recurring events on Outlook.',
+      a: 'Not reliably. The Outlook deeplinks this generator builds have no recurrence parameter. Use the .ics file with an RRULE for repeating events on Outlook.',
+    },
+    {
+      q: 'Why does desktop Outlook show the event an hour off?',
+      a: 'Usually a missing VTIMEZONE block. Outlook does not always resolve an IANA TZID on its own. The .ics file from this generator includes VTIMEZONE and X-WR-TIMEZONE for timed events.',
     },
   ],
 };
