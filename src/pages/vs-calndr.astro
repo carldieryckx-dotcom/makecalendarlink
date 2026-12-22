@@ -1,0 +1,151 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { SITE } from '../config';
+import { canonicalHref } from '../lib/seo';
+
+const rows = [
+  ['Price for core links', 'Free, no event cap', 'Free plan caps new events; paid plans above it'],
+  ['Account required', 'No', 'Yes'],
+  ['Event limit', 'None', 'Free plan: 10 new events per month'],
+  ['Click / add limit', 'None', 'Unlimited adds on current plans'],
+  ['Branding on event pages', 'None on generated links', 'AddCal branding on the free plan'],
+  ['Google, Outlook, Office 365, Yahoo, .ics', 'Yes', 'Yes'],
+  ['.ics with VTIMEZONE', 'Yes, for timed events', 'Hosted event pages'],
+  ['Embeddable widget', 'Yes, optional attribution', 'Yes'],
+  ['Open source', 'Yes, MIT licensed', 'No'],
+  ['Self-hosting', 'Yes, Cloudflare Workers', 'No'],
+  ['Stores your event data', 'No, the event lives in the link', 'Yes, events live in an account'],
+  ['RSVP, feeds, editable events', 'No', 'Yes, especially on paid plans'],
+];
+
+const faq = [
+  {
+    q: 'Is Calndr the same as AddCal?',
+    a: 'Yes. Calndr.link rebranded to AddCal. Old Calndr.link URLs still resolve. This page compares MakeCalendarLink with that hosted product, under both names.',
+  },
+  {
+    q: 'When is Calndr / AddCal the better choice?',
+    a: 'When you need RSVPs, a subscribable calendar, branding you control, or the ability to edit an event after the link has gone out. Those features need a hosted record, and a hosted product is the right tool.',
+  },
+  {
+    q: 'When is MakeCalendarLink the better choice?',
+    a: 'When you need working add to calendar links, no account, no monthly event cap, and the option to self-host the MIT-licensed code on Cloudflare. The event lives in the URL, so the links keep working even if this site does not.',
+  },
+  {
+    q: 'Can I self-host MakeCalendarLink?',
+    a: `Yes. Clone the repository and deploy to Cloudflare Workers. The <a href="${SITE.repo}">source</a> is MIT licensed.`,
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'MakeCalendarLink vs Calndr',
+    description:
+      'An honest comparison of MakeCalendarLink and Calndr (now AddCal): free, no account, open source, and self-hostable versus a hosted event platform.',
+    url: canonicalHref('/vs-calndr'),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a.replace(/<[^>]+>/g, '') },
+    })),
+  },
+];
+---
+
+<Base
+  title="MakeCalendarLink vs Calndr (AddCal)"
+  description="Compare MakeCalendarLink with Calndr, now AddCal. Free, no account, open source MIT, no event cap, and self-hostable on Cloudflare, versus a hosted calendar platform."
+  path="/vs-calndr"
+  schema={schema}
+>
+  <div class="mx-auto max-w-3xl px-5 py-12">
+    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">MakeCalendarLink vs Calndr</h1>
+    <p class="mt-4 text-lg text-ink-600">
+      Calndr.link is now AddCal. People still search for Calndr when they want add to calendar
+      links. This page is the honest split: a hosted event platform versus a free, open source
+      link generator with no account and no event cap.
+    </p>
+
+    <div class="mt-10 overflow-x-auto">
+      <table class="w-full border-collapse text-sm">
+        <thead>
+          <tr>
+            <th class="border-b border-ink-200 pb-3 text-left font-semibold"></th>
+            <th class="border-b border-ink-200 pb-3 text-left font-semibold">{SITE.name}</th>
+            <th class="border-b border-ink-200 pb-3 text-left font-semibold text-ink-600"
+              >Calndr / AddCal</th
+            >
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map(([label, ours, theirs]) => (
+              <tr>
+                <td class="border-b border-ink-100 py-3 pr-4 font-medium">{label}</td>
+                <td class="border-b border-ink-100 py-3 pr-4">{ours}</td>
+                <td class="border-b border-ink-100 py-3 text-ink-600">{theirs}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-xs text-ink-400">
+      Calndr / AddCal plan limits change. The right column follows their public free-plan
+      description as of December 2026: unlimited adds, 10 new events per month, account required.
+      Check their pricing page before you decide.
+    </p>
+
+    <div class="prose-page mt-12">
+      <h2>What MakeCalendarLink is for</h2>
+      <p>
+        You have an event and you want people to add it. The generator builds Google, Outlook,
+        Office 365, Yahoo and <code>.ics</code> links in the browser. No sign-up. No monthly event
+        quota. The source is MIT licensed, so you can
+        <a href={SITE.repo}>read it</a> or deploy it yourself on Cloudflare Workers.
+      </p>
+      <p>
+        Timed <code>.ics</code> files include a <code>VTIMEZONE</code> block, which is the detail
+        Outlook needs to keep the hour you typed. The
+        <a href="/how-to/ics-file/">.ics guide</a> walks through import on Apple, Outlook and Google.
+      </p>
+
+      <h2>What Calndr / AddCal is for</h2>
+      <p>
+        AddCal is a hosted calendar product. The free plan is useful, and paid plans add branding,
+        RSVPs, subscribers and team features. If those are the job, pay for them. A link generator
+        will not grow into an event platform.
+      </p>
+
+      <h2>The trade-off</h2>
+      <p>
+        Because a MakeCalendarLink URL contains the whole event, you cannot edit the event after
+        you have sent the link. You generate a new one. Hosted tools can edit a record and keep
+        the same short URL. That is the real difference, not the colour of the button.
+      </p>
+      <p>
+        Also comparing hosted tools in general? See
+        <a href="/vs-addevent/">MakeCalendarLink vs AddEvent</a>.
+      </p>
+    </div>
+
+    <div class="mt-10 rounded-2xl border border-brand-100 bg-brand-50 p-6">
+      <h2 class="font-semibold">Generate a link without an account</h2>
+      <p class="mt-1 text-sm text-ink-600">Free, no event cap, and the HTML snippet is ready to paste.</p>
+      <a
+        href="/#generator"
+        class="mt-4 inline-block rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+        >Open the generator</a
+      >
+    </div>
+  </div>
+
+  <Faq items={faq} title="Calndr comparison questions" />
+</Base>

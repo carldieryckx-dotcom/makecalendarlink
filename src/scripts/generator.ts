@@ -10,6 +10,7 @@ import {
   type CalendarEvent,
 } from '../lib';
 import { buildWidgetHtml } from '../lib/output';
+import { trackConversion } from '../lib/umami';
 
 type Tab = 'html' | 'widget' | 'urls' | 'markdown';
 
@@ -167,6 +168,7 @@ function init(root: HTMLElement, form: HTMLFormElement) {
   el('atc-download').addEventListener('click', () => {
     if (!current) return;
     downloadIcs(current.event);
+    trackConversion('download-ics', { provider: 'ics' });
   });
 
   el('atc-example').addEventListener('click', () => {
@@ -201,6 +203,21 @@ function init(root: HTMLElement, form: HTMLFormElement) {
       window.getSelection()?.selectAllChildren(el('atc-code'));
     }
     setTimeout(() => (button.textContent = 'Copy'), 1800);
+    if (tab === 'widget') trackConversion('copy-embed-code');
+    else trackConversion('copy-calendar-link', { provider: 'all' });
+  });
+
+  el('atc-share-copy').addEventListener('click', async () => {
+    const button = el<HTMLButtonElement>('atc-share-copy');
+    const url = el('atc-share-url').textContent ?? '';
+    try {
+      await navigator.clipboard.writeText(url);
+      button.textContent = 'Copied';
+    } catch {
+      button.textContent = 'Press Ctrl+C';
+    }
+    setTimeout(() => (button.textContent = 'Copy'), 1800);
+    trackConversion('create-share-link');
   });
 
   // ---------------- form reading ----------------
@@ -301,11 +318,19 @@ function init(root: HTMLElement, form: HTMLFormElement) {
       if (PROVIDER_ICONS[target.provider]) {
         a.insertAdjacentHTML('afterbegin', PROVIDER_ICONS[target.provider]);
       }
+      a.addEventListener('click', () => {
+        trackConversion('copy-calendar-link', { provider: target.provider });
+        if (target.provider === 'ics' && !track) trackConversion('download-ics', { provider: 'ics' });
+      });
       preview.appendChild(a);
     }
 
     const webcal = el<HTMLAnchorElement>('atc-webcal');
     webcal.href = `webcal://${origin.replace(/^https?:\/\//, '')}/api/ics?e=${encodeEvent(event)}`;
+
+    const shareUrl = `${origin}/e/${encodeEvent(event)}`;
+    el('atc-share-url').textContent = shareUrl;
+    el<HTMLAnchorElement>('atc-share-open').href = shareUrl;
 
     const repeatPreview = el('atc-repeat-preview');
     if (event.rrule) {

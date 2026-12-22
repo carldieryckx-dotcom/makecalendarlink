@@ -9,6 +9,11 @@ export interface OutputOptions {
   track?: boolean;
   /** Providers to include, in the order they should appear. */
   providers?: Provider[];
+  /**
+   * Widget credit link. On by default. Set false to emit
+   * `data-attribution="false"` so the widget omits "Made with MakeCalendarLink".
+   */
+  attribution?: boolean;
 }
 
 export interface CalendarTarget {
@@ -103,6 +108,7 @@ export function buildWidgetHtml(event: CalendarEvent, opts: OutputOptions): stri
     ['data-description', event.description],
     ['data-url', event.url],
     ['data-track', opts.track ? 'on' : undefined],
+    ['data-attribution', opts.attribution === false ? 'false' : undefined],
   ];
 
   const rendered = attrs

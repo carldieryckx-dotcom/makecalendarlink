@@ -28,6 +28,7 @@ async function mount(attrs: Record<string, string>, html = '') {
     trigger: host.shadowRoot?.querySelector<HTMLButtonElement>('button.trigger') ?? null,
     menu: host.shadowRoot?.querySelector<HTMLElement>('.menu') ?? null,
     links: () => [...(host.shadowRoot?.querySelectorAll<HTMLAnchorElement>('.menu a') ?? [])],
+    attribution: () => host.shadowRoot?.querySelector<HTMLAnchorElement>('.attr a') ?? null,
   };
 }
 
@@ -69,6 +70,19 @@ describe('widget rendering', () => {
   it('renders nothing without a title or start', async () => {
     const { shadow } = await mount({ 'data-timezone': 'UTC' });
     expect(shadow).toBeNull();
+  });
+
+  it('shows a Made with MakeCalendarLink credit by default', async () => {
+    const { attribution, links } = await mount(BASE);
+    expect(attribution()?.textContent).toBe('Made with MakeCalendarLink');
+    expect(attribution()?.href).toBe('https://makecalendarlink.com/');
+    expect(links()).toHaveLength(5);
+  });
+
+  it('omits the credit when data-attribution is false', async () => {
+    const { attribution, shadow } = await mount({ ...BASE, 'data-attribution': 'false' });
+    expect(shadow).not.toBeNull();
+    expect(attribution()).toBeNull();
   });
 
   it('does not render twice on a rescan', async () => {

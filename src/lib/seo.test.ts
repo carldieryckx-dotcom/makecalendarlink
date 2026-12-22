@@ -130,6 +130,9 @@ describe('noindex on user-generated endpoints', () => {
 
     expect(share).toContain('X-Robots-Tag');
     expect(share).toContain('nofollow');
+    expect(share).toContain('Made with');
+    expect(share).toContain('https://makecalendarlink.com/');
+    expect(share).toContain('analytics={false}');
     expect(stats).toContain('X-Robots-Tag');
     expect(stats).toContain('nofollow');
     expect(layout).toContain('NOINDEX_ROBOTS');
