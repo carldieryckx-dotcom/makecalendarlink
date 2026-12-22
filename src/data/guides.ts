@@ -303,15 +303,47 @@ const YAHOO: Guide = {
 
 const ICS: Guide = {
   slug: 'ics-file',
-  title: 'How to create an .ics file for a calendar event',
-  h1: 'Creating an .ics calendar file',
+  title: 'Create an .ics file and import it into Apple, Outlook or Google',
+  h1: 'Create an .ics calendar file',
   keyword: 'create ics file',
   description:
-    'A working iCalendar file explained line by line: required fields, line folding, escaping, timezones and the headers to serve it with.',
-  blurb: 'iCalendar explained line by line, including folding and escaping.',
+    'Download a working .ics file and import it into Apple Calendar, Outlook desktop or Google Calendar. Includes VTIMEZONE, recurrence and the headers iPhone needs.',
+  blurb: 'Import steps for Apple, Outlook and Google, plus VTIMEZONE and recurrence.',
   intro:
-    'The <code>.ics</code> file is the universal fallback. Every calendar application on every platform reads it, which makes it the one format worth getting exactly right. RFC 5545 is 168 pages long; here is the part you actually need.',
+    'An <code>.ics</code> file is the one calendar format every app can open: Apple Calendar, Outlook desktop, Google Calendar, Thunderbird, Proton and the rest. If you only have room for one download, make it this. Generate a correct file in the <a href="/#generator">generator</a>, or build one yourself with the rules below.',
   sections: [
+    {
+      h2: 'The fastest way: generate the file',
+      html: `<ol>
+<li>Open the <a href="/#generator">MakeCalendarLink generator</a>.</li>
+<li>Enter the title, the wall-clock start and end, and the event timezone.</li>
+<li>Click <strong>Generate links</strong>, then <strong>Download .ics</strong>.</li>
+<li>Open the file. Apple Calendar and Outlook desktop show an add-event sheet. Google Calendar imports it from Settings.</li>
+</ol>
+<p>The generated file already includes CRLF line endings, a stable UID, a <code>VTIMEZONE</code> block for timed events, and the headers that make iPhone show a native Add button instead of a wall of text.</p>`,
+    },
+    {
+      h2: 'Import into Apple Calendar',
+      html: `<p>On iPhone or iPad, tap the <code>.ics</code> link. iOS should show a calendar preview with an <strong>Add</strong> button. If you see raw text instead, the server sent the wrong <code>Content-Type</code>.</p>
+<p>On a Mac, double-click the downloaded file or drag it onto the Calendar window. Confirm the hour matches the timezone you advertised, then click Add.</p>
+<p>Apple Calendar has no web URL for adding a single event. The <a href="/how-to/apple-calendar/">Apple Calendar guide</a> covers why <code>webcal://</code> is a subscription, not a one-off add.</p>`,
+    },
+    {
+      h2: 'Import into Outlook desktop',
+      html: `<p>Windows associates <code>text/calendar</code> with Outlook, so opening the file launches the event window with the fields filled in. Save it to the calendar you want.</p>
+<p>Outlook on the web can import too: Calendar, Add calendar, Upload from file. Work accounts that block deeplinks still accept a file, which is why the <a href="/how-to/outlook/">Outlook guide</a> keeps <code>.ics</code> as the fallback.</p>`,
+    },
+    {
+      h2: 'Import into Google Calendar',
+      html: `<p>Google Calendar does not open an <code>.ics</code> file from a click the way Apple does. Import it:</p>
+<ol>
+<li>Open <a href="https://calendar.google.com">calendar.google.com</a>.</li>
+<li>Click the gear, then Settings.</li>
+<li>Choose Import &amp; export, then Import.</li>
+<li>Select the <code>.ics</code> file and the destination calendar.</li>
+</ol>
+<p>For a one-click add on the web, use an <a href="/how-to/google-calendar/">Add to Google Calendar link</a> as well. Offer both: the Google URL for people already signed in, and the file for everyone else.</p>`,
+    },
     {
       h2: 'The minimum viable file',
       html: `<pre><code>BEGIN:VCALENDAR
@@ -331,6 +363,32 @@ END:VCALENDAR</code></pre>
 <p><code>UID</code> and <code>DTSTAMP</code> are required by the spec and skipped by most hand-rolled generators. Leaving them out mostly works, until a client decides to be strict about it.</p>`,
     },
     {
+      h2: 'VTIMEZONE: why Outlook cares',
+      html: `<p><code>DTSTART;TZID=Europe/Brussels:20260910T140000</code> means 14:00 in Brussels. Apple Calendar and Google often resolve the IANA name on their own. Outlook is stricter: without a matching <code>VTIMEZONE</code> component it can treat the wall time as floating or apply the wrong offset, and the event lands an hour off.</p>
+<p>A minimal timezone block names the zone and the standard and daylight rules. This tool writes that block, plus <code>X-WR-TIMEZONE</code>, for every timed event. All-day events use <code>VALUE=DATE</code> and do not need a timezone.</p>
+<pre><code>BEGIN:VTIMEZONE
+TZID:Europe/Brussels
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE</code></pre>`,
+    },
+    {
+      h2: 'Recurring events',
+      html: `<p>Put an <code>RRULE</code> on the <code>VEVENT</code>. Google Calendar links can carry a recurrence rule too; Outlook.com and Yahoo URL schemes cannot, so the <code>.ics</code> file is the reliable way to add a series.</p>
+<pre><code>RRULE:FREQ=WEEKLY;BYDAY=TU;COUNT=8</code></pre>
+<p>That is eight Tuesday sessions. Use <code>UNTIL=20261231T000000Z</code> for an end date, or omit both <code>COUNT</code> and <code>UNTIL</code> for an open-ended series. Keep the UID stable so a later download updates the series instead of creating a second one.</p>`,
+    },
+    {
       h2: 'The three rules that break files',
       html: `<ol>
 <li><strong>CRLF line endings.</strong> Every line ends with <code>\\r\\n</code>. A file with plain <code>\\n</code> is technically invalid, and some Outlook versions reject it outright.</li>
@@ -347,7 +405,8 @@ END:VCALENDAR</code></pre>
       html: `<pre><code>Content-Type: text/calendar; charset=utf-8
 Content-Disposition: attachment; filename="webinar.ics"
 Cache-Control: public, max-age=31536000, immutable</code></pre>
-<p>The long cache is safe when the URL fully determines the contents, for example when the event is encoded in the query string. If your URL is a short ID pointing at a mutable record, do not cache it that hard.</p>`,
+<p>The long cache is safe when the URL fully determines the contents, for example when the event is encoded in the query string. If your URL is a short ID pointing at a mutable record, do not cache it that hard.</p>
+<p>Need this in a newsletter? Use a hosted <code>.ics</code> URL, not an attachment. The <a href="/for/newsletters/">newsletter guide</a> explains why attachments hurt deliverability.</p>`,
     },
     {
       h2: 'Validating',
@@ -356,12 +415,24 @@ Cache-Control: public, max-age=31536000, immutable</code></pre>
   ],
   faq: [
     {
+      q: 'How do I create an .ics file without writing iCalendar by hand?',
+      a: 'Use the <a href="/#generator">generator</a>. Fill in the event, generate the links, then download the .ics file. The file includes VTIMEZONE for timed events and a stable UID.',
+    },
+    {
       q: 'Do I need a VTIMEZONE block?',
       a: 'Yes, if the file uses <code>TZID</code>. Apple Calendar and Google often resolve an IANA zone name on their own. Outlook is stricter and can read the wall time in the wrong offset when the matching <code>VTIMEZONE</code> block is missing. This tool writes that block, plus <code>X-WR-TIMEZONE</code>, for every timed event.',
     },
     {
       q: 'Can one file hold several events?',
       a: 'Yes. Repeat the VEVENT block inside the same VCALENDAR. Handy for a series of sessions people add in one go.',
+    },
+    {
+      q: 'How do I add a recurring event with an .ics file?',
+      a: 'Add an <code>RRULE</code> such as <code>FREQ=WEEKLY;COUNT=8</code> to the VEVENT. Outlook and Yahoo add-to-calendar URLs only take the first occurrence, so the file is the format that carries the series.',
+    },
+    {
+      q: 'Why does my .ics file open as plain text on iPhone?',
+      a: 'The server is sending the wrong Content-Type. It must be <code>text/calendar</code>, with a filename ending in <code>.ics</code>.',
     },
     {
       q: 'How do I cancel an event I already sent out?',

@@ -82,6 +82,9 @@ svg { flex: none; }
   color: #18181b; font-size: 14px; line-height: 1.3;
 }
 .menu a:hover, .menu a:focus { background: #f4f4f5; outline: none; }
+.attr { display: block; margin-top: 6px; font-size: 11px; line-height: 1.3; color: #71717a; }
+.attr a { color: inherit; text-decoration: none; }
+.attr a:hover, .attr a:focus { text-decoration: underline; outline: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (prefers-color-scheme: dark) {
   button.trigger { background: var(--atc-bg, #27272a); color: var(--atc-color, #fafafa);
@@ -90,6 +93,7 @@ svg { flex: none; }
   .menu { background: #27272a; border-color: #3f3f46; }
   .menu a { color: #fafafa; }
   .menu a:hover, .menu a:focus { background: #3f3f46; }
+  .attr { color: #a1a1aa; }
 }
 `;
 
@@ -105,6 +109,9 @@ function render(host: HTMLElement) {
   host.dataset[RENDERED] = '1';
 
   const track = host.dataset.track === 'on' || host.dataset.track === 'true';
+  const attributionOff = ['false', '0', 'off', 'no'].includes(
+    (host.dataset.attribution || host.getAttribute('attribution') || '').toLowerCase(),
+  );
   const only = (host.dataset.providers || '')
     .split(',')
     .map((s) => s.trim())
@@ -216,6 +223,17 @@ function render(host: HTMLElement) {
 
   wrap.appendChild(trigger);
   wrap.appendChild(menu);
+  if (!attributionOff) {
+    const credit = document.createElement('div');
+    credit.className = 'attr';
+    const link = document.createElement('a');
+    link.href = 'https://makecalendarlink.com/';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Made with MakeCalendarLink';
+    credit.appendChild(link);
+    wrap.appendChild(credit);
+  }
   shadow.append(style, wrap);
 }
 

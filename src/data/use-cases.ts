@@ -63,7 +63,7 @@ const NEWSLETTER: UseCase = {
 <li><strong>Klaviyo.</strong> Works in a Text block, but check the preview: Klaviyo sometimes appends UTM parameters that break the calendar URL. Add the links to the tracking exclusion list.</li>
 </ul>
 <p>The link-wrapping issue is the one to watch across all of them. If your test event lands in the calendar with a title like "Click here to continue", the platform rewrote the URL.</p>
-<p>Readers on Microsoft accounts need the right Outlook host. The <a href="/how-to/outlook/">Outlook guide</a> covers Outlook.com versus Outlook 365, and the <a href="/how-to/ics-file/">.ics guide</a> covers the file that desktop Outlook and Apple Calendar open natively.</p>`,
+<p>Platform-specific steps: <a href="/for/substack/">Substack</a>, <a href="/for/beehiiv/">Beehiiv</a>, <a href="/for/mailchimp/">Mailchimp</a>, <a href="/for/hubspot/">HubSpot</a> and <a href="/for/notion/">Notion</a>. Readers on Microsoft accounts need the right Outlook host. The <a href="/how-to/outlook/">Outlook guide</a> covers Outlook.com versus Outlook 365, and the <a href="/how-to/ics-file/">.ics guide</a> covers the file that desktop Outlook and Apple Calendar open natively.</p>`,
     },
     {
       h2: 'Measuring whether it worked',
@@ -258,6 +258,251 @@ const WORDPRESS: UseCase = {
   ],
 };
 
-export const USE_CASES: UseCase[] = [NEWSLETTER, WEBINARS, SIGNATURE, WORDPRESS];
+const SUBSTACK: UseCase = {
+  slug: 'substack',
+  title: 'Add to Calendar Links for Substack Posts and Emails',
+  h1: 'Add to calendar in Substack',
+  description:
+    'Put add to calendar links in a Substack post or email. Use the HTML snippet in the email, the widget on the web post, and a share page when you only have one URL.',
+  blurb: 'Email strips scripts. Here is what to paste in a Substack post.',
+  intro:
+    'Substack publishes twice: once as an email, once as a web post. The email renderer strips JavaScript, so an add to calendar widget never appears in the inbox. The web post can run the widget. Plan for both, and generate the links once in the <a href="/#generator">generator</a>.',
+  sections: [
+    {
+      h2: 'What to put in the email',
+      html: `<p>Use plain links. In the post editor, add a Button for a single destination, or paste the HTML snippet if your publication can insert custom HTML. If you only have room for one URL, use the shareable event page: the reader picks Google, Outlook or Apple Calendar on that page.</p>
+<p>Do not paste the <a href="/embed/">embed widget</a> into the email. Substack will strip the script and the reader sees nothing useful.</p>`,
+    },
+    {
+      h2: 'What to put on the web post',
+      html: `<p>The public web version of a Substack post can load JavaScript. Paste the widget snippet into an embed or HTML block if you have one, or keep the same HTML links you used in the email. Consistency helps: a reader who opens the post later still finds the same event.</p>
+<pre><code>&lt;div data-add-to-calendar
+     data-title="Live recording"
+     data-start="2026-09-10T18:00"
+     data-end="2026-09-10T19:00"
+     data-timezone="America/New_York"&gt;&lt;/div&gt;
+&lt;script src="https://makecalendarlink.com/embed.js" async defer&gt;&lt;/script&gt;</code></pre>`,
+    },
+    {
+      h2: 'A practical event example',
+      html: `<p>A paid-subscriber live session, Thursday 18:00 New York time, with the Zoom URL in the location field. Generate the links, put the share page URL on the Button in the email, and paste the HTML snippet under "You are in" on the web post. Send yourself a test and open it in Gmail on a phone.</p>`,
+    },
+    {
+      h2: 'Where the link belongs',
+      html: `<p>Directly under the line that confirms the reader is registered or invited. In a reminder post the day before, put it at the top. The <a href="/for/newsletters/">newsletter guide</a> covers placement and click-tracking traps that apply to every email tool, Substack included.</p>`,
+    },
+  ],
+  faq: [
+    {
+      q: 'Can Substack run the add to calendar widget in email?',
+      a: 'No. Email clients, including Substack delivery, strip scripts. Use links in the email and the widget only on the web post.',
+    },
+    {
+      q: 'What if I can only add one button?',
+      a: 'Point it at the shareable event page from the generator. The reader chooses their own calendar there.',
+    },
+    {
+      q: 'Should I attach an .ics file?',
+      a: 'Prefer a hosted .ics link. Attachments are awkward in Substack email and some mobile clients hide them. See the <a href="/how-to/ics-file/">.ics guide</a>.',
+    },
+  ],
+};
+
+const MAILCHIMP: UseCase = {
+  slug: 'mailchimp',
+  title: 'Add to Calendar Links in Mailchimp Campaigns',
+  h1: 'Add to calendar in Mailchimp',
+  description:
+    'Paste add to calendar links into a Mailchimp Code block, keep click tracking from rewriting the URLs, and test in Gmail and Outlook before you send.',
+  blurb: 'Use a Code block, not a Text block, and watch click tracking.',
+  intro:
+    'Mailchimp is still where a lot of event email goes out. The calendar links themselves are ordinary URLs. What breaks them is the editor rewriting markup, or click tracking wrapping the destination. Generate the snippet first, then paste it as code.',
+  sections: [
+    {
+      h2: 'Paste into a Code block',
+      html: `<p>In the Mailchimp editor, add a <strong>Code</strong> block and paste the HTML snippet from the <a href="/#generator">generator</a>. A Text block rewrites inline styles and sometimes the URLs. Preview is not enough: send a test to a real inbox.</p>
+<pre><code>&lt;div style="font-family:Arial,sans-serif;font-size:14px;"&gt;
+  &lt;strong&gt;Add to calendar:&lt;/strong&gt;
+  &lt;a href="https://calendar.google.com/..."&gt;Google&lt;/a&gt;
+  &lt;a href="https://outlook.live.com/..."&gt;Outlook&lt;/a&gt;
+  &lt;a href="https://makecalendarlink.com/api/ics?e=..."&gt;Apple / .ics&lt;/a&gt;
+&lt;/div&gt;</code></pre>`,
+    },
+    {
+      h2: 'Click tracking',
+      html: `<p>Mailchimp can wrap links for click reports. Most calendar apps follow a normal redirect, but a wrapped URL is harder to debug when a test event opens a blank page. If a test click fails, turn tracking off for that campaign or paste untracked URLs and rely on MakeCalendarLink click counting instead.</p>`,
+    },
+    {
+      h2: 'Worked example: a product webinar',
+      html: `<p>Title, 10 September 14:00 Brussels time, Zoom URL in the location. Generate the links, paste the Code block under the registration confirmation, and send seeds to Gmail, Outlook.com and a Microsoft 365 mailbox. Confirm each calendar saves 14:00 Brussels, not UTC. The <a href="/how-to/google-calendar/">Google Calendar guide</a> explains the GMT+00:00 trap if you built the URL by hand.</p>`,
+    },
+    {
+      h2: 'Outlook readers on a Mailchimp list',
+      html: `<p>Offer both Outlook.com and Outlook 365, plus the <code>.ics</code> file. A Mailchimp audience is rarely all one Microsoft account type. See the <a href="/how-to/outlook/">Outlook guide</a> and the <a href="/for/newsletters/">newsletter overview</a>.</p>`,
+    },
+  ],
+  faq: [
+    {
+      q: 'Why did Mailchimp strip my button styles?',
+      a: 'The snippet was pasted into a Text block. Use a Code block so the inline styles survive.',
+    },
+    {
+      q: 'Can I use the JavaScript widget in Mailchimp?',
+      a: 'No. Campaign email strips scripts. Use the HTML snippet. The widget belongs on a landing page.',
+    },
+    {
+      q: 'How do I know which calendar my list uses?',
+      a: 'Turn on click counting when you generate the links. You get a per-calendar count with no cookie.',
+    },
+  ],
+};
+
+const BEEHIIV: UseCase = {
+  slug: 'beehiiv',
+  title: 'Add to Calendar Links in Beehiiv Newsletters',
+  h1: 'Add to calendar in Beehiiv',
+  description:
+    'Add working add to calendar links to a Beehiiv post with an HTML block. Keep click tracking from wrapping the calendar URLs, and test the email before you publish.',
+  blurb: 'An HTML block, then a test send so tracking does not wrap the URLs.',
+  intro:
+    'Beehiiv posts go out as email and as a web page. The email cannot run a calendar widget. An HTML block with plain links can. Generate the snippet, paste it, and send a test before the issue goes to the full list.',
+  sections: [
+    {
+      h2: 'Use an HTML block',
+      html: `<p>In the Beehiiv editor, insert an HTML block and paste the snippet from the <a href="/#generator">generator</a>. Keep the inline styles. Do not paste <code>embed.js</code> into the email issue.</p>
+<p>On the web version of the post you can use the <a href="/embed/">embed widget</a> if you want a single button. The email still needs the HTML links.</p>`,
+    },
+    {
+      h2: 'Click tracking can wrap calendar URLs',
+      html: `<p>Beehiiv click tracking rewrites links so opens and clicks can be counted. Some calendar apps refuse that redirect, and the reader lands on a blank page. After you paste the snippet, send a test and click Google, Outlook and the <code>.ics</code> link. If a calendar fails, exclude those URLs from tracking or turn tracking off for the issue.</p>`,
+    },
+    {
+      h2: 'Worked example: a weekly live show',
+      html: `<p>A recurring Thursday show is one event with a weekly repeat, not twelve separate issues. Generate a recurring link, put the HTML snippet in the confirmation and in the reminder, and keep the join URL in the location field. Recurrence lands in Google Calendar and in the <code>.ics</code> file. Outlook.com and Yahoo add only the first occurrence, which the generator notes on the preview.</p>`,
+    },
+    {
+      h2: 'Related guides',
+      html: `<p>Placement and inbox testing are covered in the <a href="/for/newsletters/">newsletter guide</a>. File import steps are in the <a href="/how-to/ics-file/">.ics guide</a>. If you also publish on Substack, see <a href="/for/substack/">Substack</a>.</p>`,
+    },
+  ],
+  faq: [
+    {
+      q: 'Does Beehiiv support the add to calendar widget in email?',
+      a: 'No. Use the HTML snippet in the email. The widget is for a website or the web version of a post.',
+    },
+    {
+      q: 'Why did my Beehiiv test open a blank calendar?',
+      a: 'Usually click tracking wrapped the URL, or an Outlook.com reader opened an Outlook 365 link. Send an untracked test and offer both Outlook hosts plus the .ics file.',
+    },
+    {
+      q: 'Can I use one link for every calendar?',
+      a: 'Yes. The shareable event page lets the reader pick Google, Outlook, Yahoo or Apple Calendar.',
+    },
+  ],
+};
+
+const HUBSPOT: UseCase = {
+  slug: 'hubspot',
+  title: 'Add to Calendar Links in HubSpot Marketing Emails',
+  h1: 'Add to calendar in HubSpot',
+  description:
+    'Paste add to calendar links into a HubSpot marketing email with a rich text module in source mode. Avoid tracking rewrites and test Outlook 365 inboxes.',
+  blurb: 'Source mode in a rich text module, then a seed test to Outlook 365.',
+  intro:
+    'HubSpot marketing email is where B2B webinars and customer events usually go out. Those readers are often on Microsoft 365, so the Outlook work-account link and the <code>.ics</code> file matter as much as Google. Build the links once, paste them as HTML, and test a real 365 inbox.',
+  sections: [
+    {
+      h2: 'Paste in source mode',
+      html: `<p>Add a rich text module, switch to source mode, and paste the HTML snippet from the <a href="/#generator">generator</a>. The visual editor can rewrite URLs or drop inline styles. Save, preview, then send a test.</p>
+<p>HubSpot workflows and one-to-one sales emails follow the same rule: plain links, no widget. The <a href="/embed/">embed widget</a> belongs on the landing page or thank-you page after the form.</p>`,
+    },
+    {
+      h2: 'Landing page plus email',
+      html: `<p>On the HubSpot landing page, the widget is the better control: one button, a calendar picker, no five-link row. After the form submit, the thank-you page and the confirmation email should both offer the calendar add. Put the join URL in the location field so it shows up in the calendar notification.</p>`,
+    },
+    {
+      h2: 'Worked example: a customer webinar',
+      html: `<p>Event on Outlook 365 calendars, 15:00 London time, Teams link as the location. Generate the links, put Outlook 365 first in the snippet for this audience, and keep Outlook.com and <code>.ics</code> for everyone else. Read the <a href="/how-to/office-365/">Office 365 guide</a> if a test click asks the reader to create a personal Microsoft account.</p>`,
+    },
+    {
+      h2: 'Tracking and personalisation',
+      html: `<p>HubSpot tracking can append parameters. Calendar URLs are picky. If a test event fails, exclude those links from tracking. Do not put personalisation tokens inside the calendar URL itself: a missing first name can break the query string.</p>
+<p>See also the <a href="/for/newsletters/">newsletter guide</a> and <a href="/for/mailchimp/">Mailchimp</a> if you run both tools.</p>`,
+    },
+  ],
+  faq: [
+    {
+      q: 'Can I embed the widget in a HubSpot email?',
+      a: 'No. Marketing email strips JavaScript. Use the HTML snippet in the email and the widget on the landing page.',
+    },
+    {
+      q: 'Which Outlook link should a B2B HubSpot list get?',
+      a: 'Put Outlook 365 first, keep Outlook.com second, and always include the .ics file for desktop Outlook.',
+    },
+    {
+      q: 'Can HubSpot meetings replace these links?',
+      a: 'A meetings link books a slot. An add to calendar link puts a known event, such as a webinar, into the reader\'s own calendar. They solve different jobs.',
+    },
+  ],
+};
+
+const NOTION: UseCase = {
+  slug: 'notion',
+  title: 'Add to Calendar Links in Notion Pages and Databases',
+  h1: 'Add to calendar in Notion',
+  description:
+    'Put add to calendar links on a Notion page, in a database, or in a public Notion site. Markdown links, a share page, and when the embed widget can run.',
+  blurb: 'Markdown links on a page, a share URL in a database, widget on a public site.',
+  intro:
+    'Notion is where a lot of event pages, course hubs and internal runbooks live. A calendar add belongs next to the date, not buried in a toggle. Generate the links, then paste Markdown or a share URL. Public Notion sites can also load the widget if you embed HTML.',
+  sections: [
+    {
+      h2: 'Paste Markdown links',
+      html: `<p>In the generator, open the Markdown tab and copy the list. Paste it onto the Notion page under the event time. Notion turns each line into a link. This works in the Notion app and on a published page, and it does not need JavaScript.</p>
+<pre><code>[Google Calendar](https://calendar.google.com/...)
+[Outlook.com](https://outlook.live.com/...)
+[Outlook 365](https://outlook.office.com/...)
+[Apple / .ics](https://makecalendarlink.com/api/ics?e=...)</code></pre>`,
+    },
+    {
+      h2: 'One URL in a database',
+      html: `<p>If the event lives in a Notion database, add a URL property and store the shareable event page. Anyone opening the row gets a page where they pick their calendar. That is easier to maintain than five URL properties.</p>`,
+    },
+    {
+      h2: 'Public Notion sites and embeds',
+      html: `<p>A published Notion site can include an embed. If the embed accepts HTML, the <a href="/embed/">widget</a> works. If it only accepts a URL, point the embed at the shareable event page. Do not rely on a script running inside a locked-down embed iframe.</p>`,
+    },
+    {
+      h2: 'Worked example: a course cohort kickoff',
+      html: `<p>Kickoff on 3 March, 17:00 Brussels time, Notion page as the event URL. Generate the links, paste the Markdown list on the cohort home page, and put the share URL in the calendar database. Students on Apple Calendar use the <code>.ics</code> link. Import steps are in the <a href="/how-to/ics-file/">.ics guide</a>.</p>`,
+    },
+  ],
+  faq: [
+    {
+      q: 'Can Notion Calendar replace an add to calendar link?',
+      a: 'Notion Calendar helps the person who already lives in Notion. Guests, customers and students still need a link that opens Google, Outlook or Apple Calendar.',
+    },
+    {
+      q: 'Do the links work on a public Notion page?',
+      a: 'Yes. They are ordinary URLs. Test the published page, not only the editor preview.',
+    },
+    {
+      q: 'Should I embed Google Calendar instead?',
+      a: 'An embedded calendar shows your calendar. An add to calendar link copies one event into the visitor\'s calendar, which is what gets them to show up.',
+    },
+  ],
+};
+
+export const USE_CASES: UseCase[] = [
+  NEWSLETTER,
+  WEBINARS,
+  SIGNATURE,
+  WORDPRESS,
+  SUBSTACK,
+  MAILCHIMP,
+  BEEHIIV,
+  HUBSPOT,
+  NOTION,
+];
 
 export const useCaseBySlug = (slug: string) => USE_CASES.find((u) => u.slug === slug);

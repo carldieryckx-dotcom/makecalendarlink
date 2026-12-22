@@ -1,20 +1,45 @@
 # MakeCalendarLink
 
-A free, open source add to calendar link generator. Fill in an event once, get working links for Google Calendar, Outlook.com, Outlook 365, Yahoo Calendar and Apple Calendar, plus an HTML snippet for newsletters and a drop-in JavaScript widget for websites.
+Free, open source add to calendar links for Google Calendar, Outlook, Office 365, Yahoo and Apple Calendar. No account, no event cap, no watermark.
 
-Runs entirely on Cloudflare's free tier. No account, no database for the core feature, no per-event cost.
+**Live demo:** [https://makecalendarlink.com/](https://makecalendarlink.com/)
 
-## Why it exists
+Fill in an event once. Get working links, an email-safe HTML snippet, a shareable event page, and a drop-in JavaScript widget. Timed `.ics` files include a `VTIMEZONE` block so Outlook keeps the hour you typed.
 
-Hosted services charge a monthly fee for what is, at bottom, correct URL formatting. That fee buys you real things — RSVPs, ticketing, editable events — but most people asking for an "add to calendar button" need five URLs. This does that part properly and gets out of the way.
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/carldieryckx-dotcom/makecalendarlink)
 
-## How it works
+## Why this exists
 
-The event lives inside the link. When you generate a link, the event details are encoded into the URL itself rather than written to a database. Three consequences worth knowing:
+Hosted add to calendar tools charge for RSVPs, feeds and editable events. Most people who search for an "add to calendar button" need five correctly formatted URLs. This project does that part properly and stays out of the way.
 
-- Links never expire, and nothing here can delete them
-- No account, no storage, no privacy policy worth reading
-- You cannot edit an event after sending the link; you generate a new one
+## Features
+
+- Google Calendar, Outlook.com, Outlook 365, Yahoo and Apple / `.ics`
+- Correct timezones: local wall time plus the IANA zone, not UTC labelled as GMT+00:00
+- Exclusive all-day end dates, the off-by-one that most hand-rolled generators miss
+- `.ics` with CRLF endings, 75-octet folding, escaping, a stable UID and `VTIMEZONE`
+- HTML snippet that survives Gmail, Outlook and newsletter builders
+- Embeddable widget with optional "Made with MakeCalendarLink" credit
+- Optional cookieless click counting
+- Keyless JSON API and a dependency-free TypeScript core
+- Self-hostable on Cloudflare Workers, including the free tier
+
+## MakeCalendarLink vs AddEvent vs Calndr
+
+| | MakeCalendarLink | AddEvent | Calndr / AddCal |
+| --- | --- | --- | --- |
+| Price for core links | Free | Free tier with caps, paid plans above | Free plan, 10 new events / month |
+| Account required | No | Yes | Yes |
+| Event limit | None | Capped on free tiers | 10 / month on the free plan |
+| Open source | Yes, MIT | No | No |
+| `.ics` with `VTIMEZONE` | Yes | Hosted | Hosted |
+| Embeddable widget | Yes | Yes | Yes |
+| Self-host on Cloudflare | Yes | No | No |
+| RSVP, tickets, editable events | No | Yes | Yes |
+
+Calndr.link rebranded to AddCal. Plan limits change; check the vendor before you decide. Use a hosted tool when you need RSVPs or to edit an event after the link is sent. Use this when you need the links.
+
+Full write-ups: [vs AddEvent](https://makecalendarlink.com/vs-addevent/) and [vs Calndr](https://makecalendarlink.com/vs-calndr/).
 
 ## Quick start
 
@@ -27,9 +52,7 @@ npm run dev
 
 Open http://localhost:4321.
 
-## Deploying
-
-Full walkthrough in [DEPLOY.md](./DEPLOY.md), including buying a domain and pointing it at Cloudflare. The short version:
+## Self-hosting on Cloudflare
 
 ```bash
 npx wrangler login
@@ -43,6 +66,10 @@ npx wrangler d1 create makecalendarlink   # paste the id into wrangler.jsonc
 npm run db:migrate
 npm run deploy
 ```
+
+A GitHub Actions workflow deploys `main` when `CLOUDFLARE_API_TOKEN` is set. Until that secret exists, the workflow still runs tests and the build, then skips deploy.
+
+Full walkthrough, including a domain: [DEPLOY.md](./DEPLOY.md).
 
 ## Making it yours
 
@@ -98,7 +125,7 @@ There is also a keyless HTTP API at `/api/links` if you would rather not vendor 
 <script src="https://makecalendarlink.com/embed.js" async defer></script>
 ```
 
-Around 4 KB gzipped, no dependencies, renders in a shadow root so host CSS cannot reach it. Full attribute list on the `/embed` page.
+Around 4 KB gzipped, no dependencies, renders in a shadow root so host CSS cannot reach it. A small "Made with MakeCalendarLink" credit is on by default. Set `data-attribution="false"` to omit it. Full attribute list on the `/embed/` page.
 
 ## What this gets right
 
@@ -123,6 +150,7 @@ src/
     encode.ts          URL-safe event payload and the analytics key
     output.ts          HTML snippet, widget snippet, tracked links
     analytics.ts       D1 click counting and stats queries
+    umami.ts           privacy-safe conversion events
     runtime.ts         Cloudflare bindings, the only Workers-only module
   components/          Generator, FAQ
   scripts/generator.ts browser logic for the generator page
@@ -131,6 +159,8 @@ src/
     index.astro        the generator
     how-to/[slug]      one guide per provider
     for/[slug]         one page per use case
+    vs-addevent.astro  comparison with hosted AddEvent-style tools
+    vs-calndr.astro    comparison with Calndr / AddCal
     api/               JSON API and .ics endpoint
     go/[provider].ts   tracked redirect
     stats/[key].astro  click dashboard
@@ -146,13 +176,13 @@ npm test
 npm run typecheck
 ```
 
-Three suites: URL and iCalendar output against every provider format, the widget in jsdom, and a contract check that the generator markup still matches the ids its script looks up.
+Suites cover URL and iCalendar output, the widget in jsdom, sitemap canonicals, embed attribution, Umami conversion events, and a contract check that the generator markup still matches the ids its script looks up.
 
 ## Privacy
 
 The core feature sends nothing to the server. With click counting on, one row is written per click: event key, provider, timestamp, two-letter country, referring hostname. No IP addresses, no user agents, no cookies.
 
-Page views on this site are counted with cookieless Umami Cloud analytics in the EU. The tracker uses no cookies and stores no personal data. The embeddable widget script does not include it, so other websites that load the button are not tracked.
+Page views on this site are counted with cookieless Umami Cloud analytics in the EU. Conversion events count actions such as copying a link. They never include event titles, dates or other text you typed. The embeddable widget script does not include the tracker, so other websites that load the button are not tracked.
 
 ## Contributing
 
