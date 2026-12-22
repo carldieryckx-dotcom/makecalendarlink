@@ -21,6 +21,7 @@ export {
   supportedTimeZones,
   wallToUtc,
   formatWallTime,
+  formatWallRange,
   prettyZone,
 } from './time';
 export { buildTrackedLinks, buildEmbedHtml } from './output';

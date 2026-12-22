@@ -3,7 +3,8 @@ import {
   buildEmbedHtml,
   buildTrackedLinks,
   downloadIcs,
-  formatWallTime,
+  encodeEvent,
+  formatWallRange,
   prettyZone,
   supportedTimeZones,
   type CalendarEvent,
@@ -12,20 +13,44 @@ import { buildWidgetHtml } from '../lib/output';
 
 type Tab = 'html' | 'widget' | 'urls' | 'markdown';
 
-const root = document.getElementById('generator');
-const form = document.getElementById('atc-form') as HTMLFormElement | null;
-if (root && form) init(root, form);
-
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
   if (!node) throw new Error(`Missing element #${id}`);
   return node as T;
 }
 
+const ICON =
+  'viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+
 const PROVIDER_ICONS: Record<string, string> = {
-  google:
-    '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 15H5V9h14v10Z"/></svg>',
+  google: `<svg ${ICON}><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>`,
+  outlook: `<svg ${ICON}><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`,
+  office365: `<svg ${ICON}><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>`,
+  yahoo: `<svg ${ICON}><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>`,
+  ics: `<svg ${ICON}><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>`,
 };
+
+/** Pinned above the full IANA list so the usual zones are one glance away. */
+const COMMON_ZONES = [
+  'UTC',
+  'Europe/Brussels',
+  'Europe/Amsterdam',
+  'Europe/London',
+  'Europe/Paris',
+  'Europe/Berlin',
+  'America/New_York',
+  'America/Chicago',
+  'America/Denver',
+  'America/Los_Angeles',
+  'America/Sao_Paulo',
+  'Asia/Dubai',
+  'Asia/Kolkata',
+  'Asia/Singapore',
+  'Asia/Shanghai',
+  'Asia/Tokyo',
+  'Australia/Sydney',
+  'Pacific/Auckland',
+];
 
 function init(root: HTMLElement, form: HTMLFormElement) {
   const origin =
@@ -35,6 +60,8 @@ function init(root: HTMLElement, form: HTMLFormElement) {
 
   fillTimeZones();
   primeDates();
+  syncAllDay();
+  syncRepeatNote();
 
   let current: { event: CalendarEvent; track: boolean } | null = null;
   let tab: Tab = 'html';
@@ -123,12 +150,24 @@ function init(root: HTMLElement, form: HTMLFormElement) {
     el('atc-empty').hidden = false;
     clearErrors();
     setTimeout(() => {
+      // Native reset restores a <select> to its default option. Dynamically
+      // added options have no default unless defaultSelected is set, so
+      // without this the zone jumps to the first IANA name, Africa/Abidjan.
+      fillTimeZones();
       primeDates();
       syncAllDay();
+      syncRepeatNote();
     });
   });
 
   el<HTMLInputElement>('f-allday').addEventListener('change', syncAllDay);
+  el<HTMLSelectElement>('f-repeat').addEventListener('change', syncRepeatNote);
+  el<HTMLInputElement>('f-timezone-filter').addEventListener('input', filterTimeZones);
+
+  el('atc-download').addEventListener('click', () => {
+    if (!current) return;
+    downloadIcs(current.event);
+  });
 
   el('atc-example').addEventListener('click', () => {
     const inTwoWeeks = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
@@ -262,7 +301,22 @@ function init(root: HTMLElement, form: HTMLFormElement) {
       if (PROVIDER_ICONS[target.provider]) {
         a.insertAdjacentHTML('afterbegin', PROVIDER_ICONS[target.provider]);
       }
-      preview.append(a);
+      preview.appendChild(a);
+    }
+
+    const webcal = el<HTMLAnchorElement>('atc-webcal');
+    webcal.href = `webcal://${origin.replace(/^https?:\/\//, '')}/api/ics?e=${encodeEvent(event)}`;
+
+    const repeatPreview = el('atc-repeat-preview');
+    if (event.rrule) {
+      repeatPreview.hidden = false;
+      repeatPreview.classList.remove('hidden');
+      repeatPreview.textContent =
+        'This event repeats in Google Calendar and in the .ics file. Outlook and Yahoo links add only the first occurrence.';
+    } else {
+      repeatPreview.hidden = true;
+      repeatPreview.classList.add('hidden');
+      repeatPreview.textContent = '';
     }
 
     el('atc-summary').textContent = summarize(event);
@@ -304,7 +358,7 @@ function init(root: HTMLElement, form: HTMLFormElement) {
   }
 
   function summarize(event: CalendarEvent): string {
-    const label = formatWallTime(event.start, {
+    const label = formatWallRange(event.start, event.end, {
       locale: navigator.language,
       allDay: event.allDay,
     });
@@ -314,20 +368,67 @@ function init(root: HTMLElement, form: HTMLFormElement) {
 
   // ---------------- helpers ----------------
 
+  function zoneOption(zone: string, selected: string): HTMLOptionElement {
+    const opt = document.createElement('option');
+    opt.value = zone;
+    // Keep the IANA spelling, underscores included, so a search for
+    // America/New_York matches what the list shows.
+    opt.textContent = zone;
+    opt.selected = zone === selected;
+    opt.defaultSelected = zone === selected;
+    return opt;
+  }
+
   function fillTimeZones() {
     const select = el<HTMLSelectElement>('f-timezone');
     const mine = browserTimeZone();
     const zones = supportedTimeZones();
     if (!zones.includes(mine)) zones.unshift(mine);
-    select.replaceChildren(
-      ...zones.map((zone) => {
-        const opt = document.createElement('option');
-        opt.value = zone;
-        opt.textContent = zone.replace(/_/g, ' ');
-        opt.selected = zone === mine;
-        return opt;
-      }),
-    );
+
+    const common = [mine, ...COMMON_ZONES.filter((zone) => zone !== mine && zones.includes(zone))];
+    const commonGroup = document.createElement('optgroup');
+    commonGroup.label = 'Common';
+    for (const zone of common) commonGroup.appendChild(zoneOption(zone, mine));
+
+    const restGroup = document.createElement('optgroup');
+    restGroup.label = 'All timezones';
+    for (const zone of zones) {
+      if (!common.includes(zone)) restGroup.appendChild(zoneOption(zone, mine));
+    }
+
+    select.replaceChildren(commonGroup, restGroup);
+    select.value = mine;
+    el<HTMLInputElement>('f-timezone-filter').value = '';
+  }
+
+  function filterTimeZones() {
+    const query = el<HTMLInputElement>('f-timezone-filter').value.trim().toLowerCase().replace(/_/g, ' ');
+    const select = el<HTMLSelectElement>('f-timezone');
+    let firstVisible = '';
+
+    for (const group of select.querySelectorAll('optgroup')) {
+      let visible = 0;
+      for (const opt of group.querySelectorAll('option')) {
+        const hay = `${opt.value} ${opt.value.replace(/_/g, ' ')}`.toLowerCase();
+        const match = !query || hay.includes(query);
+        opt.hidden = !match;
+        if (match) {
+          visible += 1;
+          if (!firstVisible) firstVisible = opt.value;
+        }
+      }
+      group.hidden = visible === 0;
+    }
+
+    const current = select.selectedOptions[0];
+    if (query && firstVisible && (!current || current.hidden)) select.value = firstVisible;
+  }
+
+  function syncRepeatNote() {
+    const on = Boolean(value('f-repeat'));
+    const note = el('atc-repeat-note');
+    note.hidden = !on;
+    note.classList.toggle('hidden', !on);
   }
 
   function primeDates() {
@@ -341,7 +442,7 @@ function init(root: HTMLElement, form: HTMLFormElement) {
     for (const id of ['f-start-time', 'f-end-time']) {
       const input = el<HTMLInputElement>(id);
       input.disabled = allDay;
-      input.classList.toggle('opacity-40', allDay);
+      input.hidden = allDay;
     }
     el('f-reminder').closest('div')?.classList.toggle('opacity-50', allDay);
   }
@@ -372,7 +473,9 @@ function init(root: HTMLElement, form: HTMLFormElement) {
 
     // Move the caret to the field at fault, so keyboard and screen reader
     // users find out what went wrong without hunting for red text.
-    const input = document.getElementById(ERROR_FIELDS[field] ?? '');
+    const allDay = el<HTMLInputElement>('f-allday').checked;
+    const focusId = field === 'end' && allDay ? 'f-end-date' : (ERROR_FIELDS[field] ?? '');
+    const input = document.getElementById(focusId);
     if (input) {
       input.setAttribute('aria-invalid', 'true');
       input.setAttribute('aria-describedby', node.id || `err-${field}`);
@@ -391,3 +494,10 @@ function init(root: HTMLElement, form: HTMLFormElement) {
     }
   }
 }
+
+// Start only after the icon and timezone constants above exist. The production
+// bundle turns those consts into vars, and calling init earlier left the
+// timezone list empty and the form inert.
+const root = document.getElementById('generator');
+const form = document.getElementById('atc-form') as HTMLFormElement | null;
+if (root && form) init(root, form);

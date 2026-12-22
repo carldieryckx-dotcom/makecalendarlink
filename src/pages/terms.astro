@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+---
+
+<Base
+  title="Terms"
+  description="What this generator does, what it does not promise, and who is responsible for the event details in a link."
+  path="/terms"
+>
+  <div class="mx-auto max-w-3xl px-5 py-12">
+    <h1 class="text-3xl font-bold tracking-tight">Terms</h1>
+    <p class="mt-2 text-sm text-ink-400">A short note on what the links are, and what they are not.</p>
+
+    <div class="prose-page">
+      <h2>The service</h2>
+      <p>
+        {SITE.name} turns the event details you type into calendar links and an <code>.ics</code> file.
+        The tool is free and open source. It is provided as-is, without a warranty that a particular
+        calendar app will keep accepting a given URL format.
+      </p>
+
+      <h2>Your event details</h2>
+      <p>
+        You are responsible for the title, times, location and description you put in a link. Anyone
+        who receives the link can read those details, because they travel inside the URL. Do not put
+        confidential information in an event you intend to share.
+      </p>
+
+      <h2>Calendar providers</h2>
+      <p>
+        Google, Microsoft, Yahoo and Apple decide how their own calendars interpret a link or a file.
+        Those formats change without notice. A link that opens correctly today can stop working if a
+        provider changes its compose screen. The <code>.ics</code> file is the fallback when a hosted
+        calendar link is the wrong tool, including for repeating events on Outlook and Yahoo.
+      </p>
+
+      <h2>No account, no stored events</h2>
+      <p>
+        Generating a link does not create an account and does not store the event on this site.
+        There is nothing here to edit or delete after the link has been sent. Make a new link if the
+        event changes. Click counting, when you turn it on, is described on the
+        <a href="/privacy">privacy page</a>.
+      </p>
+
+      <h2>Licence</h2>
+      <p>
+        The source is released under the MIT licence. See the
+        <a href={SITE.repo}>repository</a> for the licence text and the code that builds the links.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+      </p>
+    </div>
+  </div>
+</Base>

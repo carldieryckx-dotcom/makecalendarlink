@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { decodeEvent } from '../../lib/encode';
-import { formatWallTime, prettyZone } from '../../lib/time';
+import { formatWallRange, prettyZone } from '../../lib/time';
 import { buildTrackedLinks } from '../../lib/output';
 import { SITE } from '../../config';
 import type { CalendarEvent } from '../../lib/event';
@@ -32,7 +32,7 @@ if (!event) {
 // formatWallTime prints the hour the organiser typed. Converting the wall time
 // through UTC into the event zone would shift it by the offset instead.
 const when = event
-  ? formatWallTime(event.start, { locale: 'en-GB', allDay: event.allDay })
+  ? formatWallRange(event.start, event.end, { locale: 'en-GB', allDay: event.allDay })
   : '';
 
 const schema = event

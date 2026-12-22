@@ -1,5 +1,6 @@
 import { addDays, toDateCompact, toFloatingCompact, toUtcCompact, wallToUtc } from './time';
 import { fullDescription, normalizeEvent, type CalendarEvent } from './event';
+import { buildVTimezone } from './vtimezone';
 
 /** RFC 5545 text escaping. */
 function esc(value: string): string {
@@ -49,11 +50,22 @@ export function buildIcs(input: CalendarEvent, opts: IcsOptions = {}): string {
     `PRODID:-//${opts.prodId ?? 'Calendar Link'}//EN`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
+  ];
+
+  // TZID without VTIMEZONE is enough for Apple and Google, and not enough for
+  // Outlook, which then reads the wall time in the wrong offset.
+  if (!ev.allDay) {
+    lines.push(
+      ...buildVTimezone(ev.timeZone, { startYear: ev.startParts.year, rrule: ev.rrule }),
+    );
+  }
+
+  lines.push(
     'BEGIN:VEVENT',
-    `UID:${uid(`${ev.title}${ev.start}${ev.end}${ev.timeZone}`)}`,
+    `UID:${uid(ev.title + ev.start + ev.end + ev.timeZone)}`,
     `DTSTAMP:${toUtcCompact(now)}`,
     `SUMMARY:${esc(ev.title)}`,
-  ];
+  );
 
   if (ev.allDay) {
     lines.push(`DTSTART;VALUE=DATE:${toDateCompact(ev.startParts)}`);
@@ -62,7 +74,6 @@ export function buildIcs(input: CalendarEvent, opts: IcsOptions = {}): string {
     // TZID keeps the event at the intended local time in Apple Calendar and Outlook.
     lines.push(`DTSTART;TZID=${ev.timeZone}:${toFloatingCompact(ev.startParts)}`);
     lines.push(`DTEND;TZID=${ev.timeZone}:${toFloatingCompact(ev.endParts)}`);
-    // UTC duplicate for the few clients that ignore TZID without a VTIMEZONE block.
     lines.push(`X-WR-TIMEZONE:${ev.timeZone}`);
   }
 
@@ -93,7 +104,13 @@ export function buildIcs(input: CalendarEvent, opts: IcsOptions = {}): string {
 
 /** Filename-safe .ics name derived from the title. */
 export function icsFilename(title: string): string {
-  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+  const slug = title
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 60);
   return `${slug || 'event'}.ics`;
 }
 

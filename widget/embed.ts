@@ -170,7 +170,7 @@ function render(host: HTMLElement) {
         : hosted[provider as Exclude<Provider, 'ics'>];
       a.target = '_blank';
     }
-    menu.append(a);
+    menu.appendChild(a);
   }
 
   function open() {
@@ -214,7 +214,8 @@ function render(host: HTMLElement) {
     menu.hasAttribute('data-open') ? close() : open();
   });
 
-  wrap.append(trigger, menu);
+  wrap.appendChild(trigger);
+  wrap.appendChild(menu);
   shadow.append(style, wrap);
 }
 

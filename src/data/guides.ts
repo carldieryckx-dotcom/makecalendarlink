@@ -313,6 +313,7 @@ DTSTART;TZID=Europe/Brussels:20260910T140000
 DTEND;TZID=Europe/Brussels:20260910T150000
 END:VEVENT
 END:VCALENDAR</code></pre>
+<p>A timed event that uses <code>TZID</code> should also carry a <code>VTIMEZONE</code> block for that zone. The generator on this site writes one automatically.</p>
 <p><code>UID</code> and <code>DTSTAMP</code> are required by the spec and skipped by most hand-rolled generators. Leaving them out mostly works, until a client decides to be strict about it.</p>`,
     },
     {
@@ -336,13 +337,13 @@ Cache-Control: public, max-age=31536000, immutable</code></pre>
     },
     {
       h2: 'Validating',
-      html: `<p>Before you ship, open the file in Apple Calendar, Outlook desktop and Google Calendar's import. Those three disagree about enough edge cases that passing all of them means you are fine. Watch specifically for the event landing an hour off, which almost always means a TZID the client does not recognise.</p>`,
+      html: `<p>Before you ship, open the file in Apple Calendar, Outlook desktop and Google Calendar's import. Those three disagree about enough edge cases that passing all of them means you are fine. Watch specifically for the event landing an hour off, which almost always means a TZID the client does not recognise, or a missing <code>VTIMEZONE</code> block.</p>`,
     },
   ],
   faq: [
     {
       q: 'Do I need a VTIMEZONE block?',
-      a: 'Strictly, a TZID should be accompanied by a VTIMEZONE definition. In practice every modern client resolves IANA zone names on its own. Adding an <code>X-WR-TIMEZONE</code> line covers the few that do not, without carrying a full VTIMEZONE block per event.',
+      a: 'Yes, if the file uses <code>TZID</code>. Apple Calendar and Google often resolve an IANA zone name on their own. Outlook is stricter and can read the wall time in the wrong offset when the matching <code>VTIMEZONE</code> block is missing. This tool writes that block, plus <code>X-WR-TIMEZONE</code>, for every timed event.',
     },
     {
       q: 'Can one file hold several events?',
