@@ -255,6 +255,7 @@ describe('ics', () => {
 
   it('derives a safe filename', () => {
     expect(icsFilename('Product webinar!')).toBe('product-webinar.ics');
+    expect(icsFilename('Café & overleg')).toBe('cafe-overleg.ics');
     expect(icsFilename('')).toBe('event.ics');
   });
 });

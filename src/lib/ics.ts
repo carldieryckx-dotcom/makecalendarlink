@@ -104,7 +104,13 @@ export function buildIcs(input: CalendarEvent, opts: IcsOptions = {}): string {
 
 /** Filename-safe .ics name derived from the title. */
 export function icsFilename(title: string): string {
-  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+  const slug = title
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 60);
   return `${slug || 'event'}.ics`;
 }
 
